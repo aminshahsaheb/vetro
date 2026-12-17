@@ -21,21 +21,18 @@ jobs:
         env: { KEY: "${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}" }
         run: |
           if [ -z "$KEY" ]; then sed -i '' 's/"createUpdaterArtifacts": *true/"createUpdaterArtifacts": false/' src-tauri/tauri.conf.json; fi
-      - uses: tauri-apps/tauri-action@v0
+      - name: Build and publish
+        shell: bash
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
           APPLE_SIGNING_IDENTITY: "-"
-        with:
-          tagName: v__VERSION__
-          releaseName: Vetro v__VERSION__
-          args: --target universal-apple-darwin
-          includeUpdaterJson: true
+        run: ./scripts/publish.sh 2>&1 | tee build.log
       - name: Show build errors
         if: failure()
         shell: bash
         run: |
-          msg=$(npm run tauri -- build --target universal-apple-darwin --no-bundle 2>&1 | tail -n 60)
+          msg=$(tail -n 40 build.log)
           msg=${msg//'%'/'%25'}; msg=${msg//$'\n'/'%0A'}
           echo "::error title=build::$msg"
