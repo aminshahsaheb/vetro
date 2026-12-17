@@ -105,7 +105,7 @@ pub struct Settings {
     pub freeze_cursor: bool,
     pub fine_control: bool,
     pub precise_sliding: bool,
-    /// Brink sets the levels itself and shows its own HUD with the percentage, instead of
+    /// Vetro sets the levels itself and shows its own HUD with the percentage, instead of
     /// pressing the keys (macOS's HUD has no number).
     pub level_hud: bool,
     /// Brightness for external monitors over DDC/CI (Apple silicon), on monitors that answer it.
@@ -120,7 +120,7 @@ pub struct Settings {
     pub window_gestures: bool,
     /// Two-finger swipes on an app in the Dock.
     pub dock_gestures: bool,
-    /// Dragging the edge between two windows Brink placed side by side resizes both.
+    /// Dragging the edge between two windows Vetro placed side by side resizes both.
     pub drag_dividers: bool,
     /// Control-Option shortcuts for the same window spots.
     pub window_keys: bool,
@@ -168,7 +168,7 @@ impl Default for Settings {
 impl Settings {
     pub fn path() -> Option<PathBuf> {
         let home = std::env::var_os("HOME")?;
-        Some(PathBuf::from(home).join("Library/Application Support/in.zerowing.brink/settings.json"))
+        Some(PathBuf::from(home).join("Library/Application Support/com.aminshahsaheb.vetro/settings.json"))
     }
 
     pub fn load() -> Self {

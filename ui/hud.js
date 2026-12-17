@@ -1,4 +1,4 @@
-// Brink's level HUD. Brink sends { kind, level 0..1, muted, secs } on every step.
+// Vetro's level HUD. Vetro sends { kind, level 0..1, muted, secs } on every step.
 const $ = (s) => document.querySelector(s);
 
 const ICONS = {
@@ -12,7 +12,7 @@ const ICONS = {
   scrub: '<svg viewBox="0 0 24 24"><path d="M8.5 6.5v11L18 12z"/></svg>',
 };
 
-// What the glass bends: a band of Brink's ribbons, picked per level (the image is 1024 x 1536).
+// What the glass bends: a band of Vetro's ribbons, picked per level (the image is 1024 x 1536).
 // Teal waves for sound, amber folds for light, orange for the keyboard; grey when muted.
 const BANDS = {
   volume: { y: 1270, grey: false },
@@ -20,9 +20,9 @@ const BANDS = {
   brightness: { y: 560, grey: false },
   monitor: { y: 560, grey: false },
   keyboard: { y: 250, grey: false },
-  back: { y: 1270, grey: false },
-  forward: { y: 1270, grey: false },
-  scrub: { y: 1270, grey: false },
+  back: { y: 900, grey: false },
+  forward: { y: 900, grey: false },
+  scrub: { y: 900, grey: false },
 };
 const ribbon = new Image();
 ribbon.src = "backdrops/ribbons-dark.jpg";
@@ -131,7 +131,7 @@ function render(h) {
 // Ready every level's backdrop now, so the first slide never shows a blank pill.
 Object.keys(BANDS).forEach(backdropFor);
 
-window.__TAURI__?.event.listen("brink://hud", (e) => render(e.payload));
+window.__TAURI__?.event.listen("vetro://hud", (e) => render(e.payload));
 
 // Browser preview: hud.html?demo=volume&level=0.62[&muted]
 const q = new URLSearchParams(location.search);

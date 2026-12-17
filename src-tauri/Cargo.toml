@@ -1,15 +1,15 @@
 [package]
-name = "brink"
-version = "1.0.11"
+name = "vetro"
+version = "1.1.0"
 description = "Turn your MacBook trackpad edges into volume and brightness controls"
 authors = ["Zerowing Studios"]
 license = "GPL-3.0-only"
-repository = "https://github.com/MuhammadaliMS/brink"
+repository = "https://github.com/aminshahsaheb/vetro"
 edition = "2021"
 rust-version = "1.88"
 
 [lib]
-name = "brink_lib"
+name = "vetro_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

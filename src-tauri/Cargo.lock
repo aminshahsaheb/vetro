@@ -186,8 +186,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "brink"
-version = "1.0.11"
+name = "vetro"
+version = "1.1.0"
 dependencies = [
  "block2",
  "log",

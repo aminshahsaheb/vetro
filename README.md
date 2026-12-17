@@ -1,75 +1,57 @@
-# Brink
+<p align="center"><img src="docs/hero.png" alt="Vetro: Liquid Glass trackpad-edge controls for macOS"></p>
 
-Turn the edges of your MacBook trackpad into controls. Slide the right edge for volume, the left
-for brightness, the top for the keyboard light, and use the bottom edge as a media player.
-Everything else on the trackpad works as before.
+<p align="center">
+<a href="https://github.com/aminshahsaheb/vetro/releases/latest"><img src="https://img.shields.io/github/v/release/aminshahsaheb/vetro?label=download" alt="Latest release"></a>
+<img src="https://img.shields.io/badge/macOS-13%2B-black" alt="macOS 13+">
+<img src="https://img.shields.io/badge/universal-Apple%20silicon%20%7C%20Intel-555" alt="Universal">
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="GPL-3.0"></a>
+</p>
 
-**[Download](https://github.com/MuhammadaliMS/brink-releases/releases/latest/download/Brink.dmg)** ·
-[Website](https://zerowing.in/brink) · macOS 13 or later, Apple silicon and Intel
-
-```bash
-brew install --cask muhammadalims/tap/brink
-```
+> **Credit.** The original idea and app are **[Brink](https://github.com/MuhammadaliMS/brink)** by **[@MuhammadaliMS](https://github.com/MuhammadaliMS)** (Ali MS, Zerowing Studios). We decided to personalise the project in our own style. Vetro is not affiliated with the original author. See [NOTICE](NOTICE.md).
 
 ## What it does
+Slide one finger along an edge of the trackpad. Each edge lights up in its own colour inside the glass.
 
-| Where | What |
-|---|---|
-| Right edge | Volume. Brink shows its own HUD with the percentage. |
-| Left edge | Brightness of the screen under the pointer, including external monitors over DDC/CI, and darker than the monitor's own zero. Works alongside BetterDisplay and MonitorControl. |
-| Top edge | Keyboard backlight. |
-| Bottom edge | Drag to scrub what's playing (YouTube, Spotify, Music...) with a seek bar. Tap the left, middle or right third for previous, play/pause, next. |
-| Corners | Double-tap a corner for one of eleven actions: mute, mic mute, Mission Control, lock screen, screenshot... |
-| Windows | Two-finger swipes on the top of a window to fill, halve or quarter it, with a live preview. Optional. |
+| Edge | Controls | Colour |
+|---|---|---|
+| Right | Volume | Blue |
+| Left | Brightness | Yellow |
+| Top | Keyboard light | Purple |
+| Bottom | Media | Pink |
 
-Hold Shift-Option while sliding for quarter steps. Settings live in the menu bar panel.
+Also: haptics, hot corners, adjustable sensitivity and edge width, and a glass on-screen HUD.
 
-## Building from source
+<p align="center"><img src="docs/edges.png" width="420" alt="All four edges lit"></p>
+<p align="center"><img src="docs/panel.png" width="300" alt="Menu bar panel"> &nbsp; <img src="docs/settings.png" width="300" alt="Settings"></p>
 
-You need macOS 13+, the Xcode command line tools, [Rust](https://rustup.rs) and Node.js with
-[pnpm](https://pnpm.io).
-
+## Install or update
 ```bash
-pnpm install
-pnpm dev            # run Brink from source
-pnpm test           # the Rust tests
-pnpm build:local    # an unsigned Brink.app in src-tauri/target/release/bundle/macos
+curl -fsSL https://raw.githubusercontent.com/aminshahsaheb/vetro/main/install.sh | bash
 ```
+Or download the DMG from [Releases](https://github.com/aminshahsaheb/vetro/releases/latest), drag Vetro to Applications and run `xattr -cr /Applications/Vetro.app`.
 
-Brink needs Accessibility access to read the trackpad and post keys. macOS asks on first launch.
-A build from source is a different app to macOS than the released one, so it asks again; if
-gestures don't respond, remove Brink from System Settings → Privacy & Security → Accessibility
-and add it back.
+Then allow Vetro in **System Settings → Privacy & Security → Accessibility**. Later, **Check for Updates** in the app fetches new releases. Builds are ad-hoc signed (not notarised by Apple), so macOS may ask for Accessibility again after an update.
 
-## How it's put together
-
-Brink is a [Tauri 2](https://tauri.app) app: Rust underneath, the panel and the HUD in plain
-HTML and JavaScript.
-
-| Path | What's there |
+## Architecture
+```mermaid
+flowchart LR
+  T[Trackpad] --> I[mac/input.rs] --> E[engine.rs] --> A[mac/: volume, brightness, media]
+  E -- events --> UI[ui/: panel and HUD]
+  UI -- commands --> L[lib.rs] --> E
+  TH[ui/theme.css] -. glass and colour .-> UI
+```
+| Path | Contents |
 |---|---|
-| `src-tauri/src/engine.rs` | The gesture engine: trackpad frames in, effects out. Pure Rust with no macOS calls, so it's fully unit-tested. Start here. |
-| `src-tauri/src/windows.rs` | The window-gesture recognizer, also pure. |
-| `src-tauri/src/settings.rs` | Every setting and its default. |
-| `src-tauri/src/mac/` | The macOS side: raw touches (MultitouchSupport), keys and haptics, levels, DDC/CI, media, the HUD, window moves. |
-| `src-tauri/helper/nowplaying.m` | A small helper that reads and controls Now Playing (macOS only lets Apple processes read it, so it runs inside `/usr/bin/perl`). |
-| `ui/` | The menu bar panel (`index.html`, `app.js`) and the level HUD (`hud.html`, `hud.js`). |
-| `site/` | The website at zerowing.in/brink. |
-| `scripts/` | Release, icon and download-count scripts (maintainer tools). |
+| `src-tauri/` | Rust + Tauri core and macOS integration |
+| `ui/` | Panel, HUD and preview windows |
+| `ui/theme.css` | The whole Liquid Glass colour layer |
+| `.github/workflows/` | Tests and universal release builds |
 
-Some macOS frameworks Brink uses are private (MultitouchSupport, DisplayServices,
-CoreBrightness, MediaRemote). They're opened at runtime with `dlopen`, so a missing symbol on a
-future macOS turns a feature off instead of crashing the app.
+## Build and release
+`npm install && npm run dev` runs it locally (Rust and Xcode command line tools required). To publish an update, raise `version` in `src-tauri/tauri.conf.json` and push to `main`: GitHub Actions builds the DMG and the update feed.
 
-## Contributing
-
-Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
-Security issues: [SECURITY.md](SECURITY.md).
+## فارسی
+ایده و برنامه‌ی اصلی متعلق به [@MuhammadaliMS](https://github.com/MuhammadaliMS) است (پروژه‌ی Brink) و ما تصمیم گرفتیم آن را به سبک خودمان شخصی‌سازی کنیم. برای نصب یا آپدیت، دستور بالا را در Terminal اجرا کنید و بعد دسترسی Accessibility را به Vetro بدهید.
 
 ## License
-
-[GPL-3.0](LICENSE). You can use, study, change and share Brink; anything you distribute that's
-built on it must be open source under the same license.
-
-The glass in the panel and HUD is [liquid-glass](https://github.com/MuhammadaliMS/liquid-glass),
-vendored in `ui/vendor` under the [MIT license](ui/vendor/LICENSE-liquid-glass).
+[GPL-3.0](LICENSE), the same as the original project.

@@ -1,4 +1,4 @@
-//! "Brink x.y.z is ready" as a macOS notification. Clicking it restarts Brink into the new
+//! "Vetro x.y.z is ready" as a macOS notification. Clicking it restarts Vetro into the new
 //! version. Permission is asked the first time an update is actually ready, not at launch.
 
 use block2::{DynBlock, RcBlock};
@@ -12,14 +12,14 @@ use objc2_user_notifications::{
 };
 use std::sync::OnceLock;
 
-const UPDATE_ID: &str = "brink-update";
+const UPDATE_ID: &str = "vetro-update";
 
 static ON_CLICK: OnceLock<Box<dyn Fn() + Send + Sync>> = OnceLock::new();
 
 define_class!(
     // SAFETY: NSObject has no subclassing requirements and Delegate does not implement Drop.
     #[unsafe(super(NSObject))]
-    #[name = "BrinkNotificationDelegate"]
+    #[name = "VetroNotificationDelegate"]
     struct Delegate;
 
     unsafe impl NSObjectProtocol for Delegate {}
@@ -36,7 +36,7 @@ define_class!(
             done.call(());
         }
 
-        // Show the banner even though Brink counts as the active app while its panel is open.
+        // Show the banner even though Vetro counts as the active app while its panel is open.
         #[unsafe(method(userNotificationCenter:willPresentNotification:withCompletionHandler:))]
         fn will_present(
             &self,
@@ -57,20 +57,20 @@ pub fn init(on_click: impl Fn() + Send + Sync + 'static) {
     }
     let delegate: Retained<Delegate> = unsafe { msg_send![Delegate::class(), new] };
     UNUserNotificationCenter::currentNotificationCenter().setDelegate(Some(ProtocolObject::from_ref(&*delegate)));
-    // The center holds its delegate weakly; Brink keeps this one for its whole life.
+    // The center holds its delegate weakly; Vetro keeps this one for its whole life.
     std::mem::forget(delegate);
 }
 
 pub fn update_ready(version: &str) {
-    let title = format!("Brink {version} is ready");
+    let title = format!("Vetro {version} is ready");
     let ask = RcBlock::new(move |granted: Bool, _err: *mut NSError| {
         if !granted.as_bool() {
-            log::info!("brink: notifications not allowed, update waits for the next restart");
+            log::info!("vetro: notifications not allowed, update waits for the next restart");
             return;
         }
         let content = UNMutableNotificationContent::new();
         content.setTitle(&NSString::from_str(&title));
-        content.setBody(&NSString::from_str("Click to restart Brink into the new version."));
+        content.setBody(&NSString::from_str("Click to restart Vetro into the new version."));
         let request = UNNotificationRequest::requestWithIdentifier_content_trigger(&NSString::from_str(UPDATE_ID), &content, None);
         UNUserNotificationCenter::currentNotificationCenter().addNotificationRequest_withCompletionHandler(&request, None);
     });

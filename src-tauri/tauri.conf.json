@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Brink",
-  "version": "1.0.11",
-  "identifier": "in.zerowing.brink",
+  "productName": "Vetro",
+  "version": "1.1.0",
+  "identifier": "com.aminshahsaheb.vetro",
   "build": {
     "frontendDist": "../ui"
   },
@@ -12,7 +12,7 @@
     "windows": [
       {
         "label": "panel",
-        "title": "Brink",
+        "title": "Vetro",
         "url": "index.html",
         "width": 320,
         "height": 520,
@@ -29,7 +29,7 @@
       },
       {
         "label": "preview",
-        "title": "Brink preview",
+        "title": "Vetro preview",
         "url": "preview.html",
         "width": 400,
         "height": 300,
@@ -45,7 +45,7 @@
       },
       {
         "label": "hud",
-        "title": "Brink level",
+        "title": "Vetro level",
         "url": "hud.html",
         "width": 264,
         "height": 54,
@@ -66,8 +66,8 @@
   },
   "bundle": {
     "active": true,
-    "publisher": "Zerowing Studios",
-    "copyright": "Copyright © 2026 Zerowing Studios",
+    "publisher": "Amin Shahsaheb",
+    "copyright": "Copyright \u00a9 2026 Zerowing Studios. Modifications \u00a9 2026 Amin Shahsaheb. GPL-3.0",
     "category": "Utility",
     "shortDescription": "Slide along your trackpad edges to change volume and brightness.",
     "targets": [
@@ -85,7 +85,7 @@
     "macOS": {
       "minimumSystemVersion": "13.0",
       "frameworks": [
-        "helper/libbrinknp.dylib"
+        "helper/libvetronp.dylib"
       ],
       "entitlements": "entitlements.plist",
       "hardenedRuntime": true,
@@ -108,9 +108,9 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDk0RTU4NDQ2NDJFMERGMDgKUldRSTMrQkNSb1RsbEo1T2dpSXUyTVZucWt1Tzc0bjNYSmY4ajFPaW52cHRTekd1b0F1NWRkWlMK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDE5MzEwMDBBMUFCQjgxMTkKUldRWmdic2FDZ0F4R2ZiVWVBVVhWV2tjb0duY3hHR2xtRU0wTExnazhWK2F6a0ZsQ2txdmpDZmEK",
       "endpoints": [
-        "https://github.com/MuhammadaliMS/brink-releases/releases/latest/download/latest.json"
+        "https://github.com/aminshahsaheb/vetro/releases/latest/download/latest.json"
       ]
     }
   }
