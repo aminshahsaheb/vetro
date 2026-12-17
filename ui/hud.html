@@ -1,75 +1,68 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Vetro level</title>
-  <script type="module" src="vendor/liquid-glass.js"></script>
-  <style>
-    /* Built like the liquid-glass demo's backdrop switcher: a glass track with a glass thumb riding
-       on it, over a vivid backdrop the scene owns (a band of Vetro's ribbons, per level).
-       A desktop window can't see what's behind it, so the HUD brings its own light to bend. */
-    html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; cursor: default; user-select: none; }
-    body { font: 600 15px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vetro level</title>
+<style>
+/* One jewel tone per action: highlight, body, depth. */
+body{--hi:204,231,255;--mid:82,164,255;--deep:22,82,208}                 /* sapphire: volume */
+body.brightness,body.monitor{--hi:255,243,212;--mid:238,193,100;--deep:166,108,32} /* champagne: light */
+body.keyboard{--hi:236,222,255;--mid:168,126,244;--deep:88,52,186}       /* amethyst: keys */
+body.seek{--hi:255,220,229;--mid:238,108,144;--deep:158,32,86}           /* rose quartz: media */
+body.muted{--hi:230,232,240;--mid:128,132,148;--deep:62,65,78}           /* graphite: muted */
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;cursor:default;user-select:none}
+body{font:500 14px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+.hud{position:relative;width:264px;height:54px;border-radius:27px;overflow:hidden;isolation:isolate;
+  background:radial-gradient(96px 74px at 27px 50%,rgba(var(--mid),.34),transparent),radial-gradient(170px 28px at 60% 112%,rgba(var(--mid),.38),transparent),linear-gradient(180deg,rgba(54,57,70,.9),rgba(16,17,24,.93) 58%,rgba(27,28,38,.92));
+  box-shadow:inset 0 -1px 2px rgba(var(--hi),.34),inset 1.5px 0 2px rgba(126,214,255,.24),inset -1.5px 0 2px rgba(255,138,190,.22),inset 0 0 15px rgba(var(--mid),.17)}
+.hud::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(to bottom right,rgba(255,255,255,.72),rgba(255,255,255,.12) 24%,rgba(255,255,255,.04) 62%,rgba(var(--hi),.62));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.hud::after{content:"";position:absolute;left:15px;right:15px;top:1.5px;height:19px;border-radius:20px 20px 60% 60%/13px 13px 100% 100%;background:linear-gradient(rgba(255,255,255,.12),transparent)}
+.bead{position:absolute;left:10px;top:10px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 32% 20%,rgba(255,255,255,.72),transparent 36%),linear-gradient(160deg,rgb(var(--hi)),rgb(var(--mid)) 40%,rgb(var(--deep)));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.62),inset 0 -3px 5px rgba(0,0,0,.24),0 0 calc(5px + var(--v,0)*11px) rgba(var(--mid),.72),0 3px 6px rgba(0,0,0,.35)}
+.ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgb(var(--hi));opacity:0}
+#icon{display:grid}
+#icon svg{width:19px;height:19px;overflow:visible;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px rgba(0,0,0,.38))}
+.track{position:absolute;left:54px;top:22px;width:148px;height:10px;border-radius:5px;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.26));box-shadow:inset 0 1px 2px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.14)}
+#thumb{position:absolute;left:1px;top:1px;height:8px;width:0;border-radius:4px;background:linear-gradient(rgba(255,255,255,.55),transparent 55%),linear-gradient(90deg,rgb(var(--deep)),rgb(var(--mid)) 55%,rgb(var(--hi)));box-shadow:0 0 9px rgba(var(--mid),.85);transition:width .14s cubic-bezier(.25,1,.4,1)}
+#thumb::after{content:"";position:absolute;right:-3px;top:-2px;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#fff,rgb(var(--hi)) 52%,rgb(var(--mid)));box-shadow:0 0 8px rgb(var(--mid)),0 1px 2px rgba(0,0,0,.45)}
+body.muted #thumb{opacity:0}
+#pct{position:absolute;left:206px;right:7px;top:0;height:54px;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;color:rgb(var(--hi));text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.sweep{position:absolute;top:0;bottom:0;left:-90px;width:70px;z-index:3;background:linear-gradient(105deg,transparent,rgba(var(--hi),.22) 40%,rgba(255,255,255,.3) 52%,transparent)}
 
-    /* Vetro's security policy carries nonces, so WebKit blocks the component's own shadow-DOM
-       <style> (it has no nonce). Without it the canvas showed at its raw pixel size, 1.5x the pill,
-       and the glass ran off the bottom and right. This page's styles are allowed, so set the
-       essentials from here through the component's parts. */
-    liquid-glass { position: relative; isolation: isolate; }
-    liquid-glass::part(canvas) { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-    liquid-glass::part(fallback) { position: absolute; inset: 0; z-index: 0; }
-    liquid-glass[data-renderer="webgl"][data-ready]::part(fallback) { display: none; }
-    liquid-glass::part(content) { position: relative; z-index: 1; height: 100%; }
-
-    liquid-glass.hud {
-      display: block; box-sizing: border-box; width: 264px; height: 54px; min-height: 0; border-radius: 27px;
-      overflow: hidden; clip-path: inset(0 round 27px); background: #101114;
-    }
-    /* Three layers of glass over the ribbons, like a level bar:
-         [ icon ] [ track, with the thumb filling it ] [ 62% ]
-       The icon and number have their own room, so the fill is never hidden under them. */
-    .shell { position: absolute; inset: 0; border-radius: 27px; --glass-press: 1; --glass-pull: 0; --glass-shadow: 0; }
-    /* The track: a darker glass channel. The thumb sits inside it with 3px all round. */
-    .track {
-      position: absolute; left: 50px; top: 15px; width: 146px; height: 24px; border-radius: 12px;
-      --glass-press: 1; --glass-pull: 0; --glass-shadow: 0; --glass-dome: 0.7; --glass-tint: rgba(0, 0, 0, 0.32);
-    }
-    /* The thumb: its width is the level, tinted in the level's colour. No drop shadow: the
-       component draws it below the pane, which would eat the bottom gap. */
-    .thumb {
-      position: absolute; left: 53px; top: 18px; height: 18px; width: 0; border-radius: 9px;
-      --glass-press: 1; --glass-pull: 0; --glass-shadow: 0; --glass-dome: 0.8; --glass-tint: var(--fill);
-      transition: width 0.14s cubic-bezier(0.25, 1, 0.4, 1);
-    }
-    body{--fill:rgba(10,132,255,.72);--c:10,132,255}
-body.brightness{--fill:rgba(255,204,0,.72);--c:255,204,0}
-body.monitor{--fill:rgba(255,204,0,.72);--c:255,204,0}
-body.keyboard{--fill:rgba(191,90,242,.72);--c:191,90,242}
-body.seek{--fill:rgba(255,55,95,.72);--c:255,55,95}
-body.muted{--fill:rgba(255,69,58,.72);--c:255,69,58}
-    /* Until the glass renders (or without WebGL): plain surfaces. */
-    .shell { background: rgba(255, 255, 255, 0.06); }
-    .track { background: rgba(0, 0, 0, 0.3); }
-    .thumb { background: var(--fill); }
-    liquid-glass[data-renderer="webgl"][data-ready] [glass] { background: transparent; }
-
-    #icon { position: absolute; left: 6px; top: 5px; width: 44px; height: 44px; display: grid; place-items: center; z-index: 2; }
-    #icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4)); }
-    #pct {
-      position: absolute; left: 196px; right: 6px; top: 0; height: 54px; display: flex; align-items: center; justify-content: center; z-index: 2;
-      font-size: 15px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-    }
-  .shell{--glass-tint:rgba(var(--c),.22);--glass-frost:.2}#icon{color:rgb(var(--c))}.thumb{box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -3px 5px rgba(0,0,0,.18),0 0 11px rgba(var(--c),.65)}.track{box-shadow:inset 0 1px 4px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,.14)}liquid-glass.hud{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.2),inset 0 0 0 .5px rgba(var(--c),.55),inset 0 0 14px rgba(var(--c),.22)}liquid-glass.hud{background:radial-gradient(90% 170% at 12% 105%,rgba(var(--c),.42),transparent 72%),linear-gradient(rgba(255,255,255,.17),transparent 50%)!important}</style>
+/* Motion: one shot, transform and opacity only, so it never competes with the slide. */
+.enter .hud{animation:rise .32s cubic-bezier(.22,1,.36,1)}
+.enter .sweep{animation:sweep .7s .06s cubic-bezier(.4,0,.2,1)}
+.hit .ring{animation:ring .5s ease-out}
+.hit.volume .w1{animation:wave .34s ease-out}.hit.volume .w2{animation:wave .34s .07s ease-out backwards}
+.low .w2{opacity:.22}
+.sun{transform-origin:12px 12px;transform:rotate(calc(var(--v,0)*135deg)) scale(calc(.8 + var(--v,0)*.2));transition:transform .18s ease-out}
+.hit .k{animation:key .4s ease-out backwards}.hit .k2{animation-delay:.06s}.hit .k3{animation-delay:.12s}
+.hit .c1,.hit .c2{animation:stream .32s cubic-bezier(.22,1,.36,1) backwards}.hit .c2{animation-delay:.07s}
+body.back{--dir:-1}
+.hit.scrub #thumb::after{animation:pulse .4s ease-out}
+.hit.muted .bead{animation:shake .36s ease-out}
+.hit.muted .x{stroke-dasharray:8;animation:draw .28s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(7px) scale(.9)}}
+@keyframes sweep{to{transform:translateX(390px)}}
+@keyframes ring{from{opacity:.85}to{opacity:0;transform:scale(1.42)}}
+@keyframes wave{from{opacity:0;transform:translateX(-3px)}}
+@keyframes key{from{opacity:0;transform:translateY(3px)}}
+@keyframes stream{from{opacity:0;transform:translateX(calc(var(--dir,1)*-6px))}}
+@keyframes pulse{45%{transform:scale(1.4)}}
+@keyframes shake{20%{transform:translateX(-3px)}45%{transform:translateX(3px)}70%{transform:translateX(-1.5px)}}
+@keyframes draw{from{stroke-dashoffset:8}}
+@media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-  <liquid-glass class="hud" id="scene" still dim=".12">
-    <span class="shell" glass></span>
-    <span class="track" glass></span>
-    <span class="thumb" id="thumb" glass></span>
-    <span id="icon"></span>
+  <div class="hud">
+    <span class="bead"><i class="ring"></i><span id="icon"></span></span>
+    <span class="track"><span id="thumb"></span></span>
     <span id="pct">50%</span>
-  </liquid-glass>
+    <span class="sweep"></span>
+  </div>
   <script src="hud.js"></script>
 </body>
 </html>

@@ -24,6 +24,11 @@ Also: haptics, hot corners, adjustable sensitivity and edge width, and a glass o
 <p align="center"><img src="docs/edges.png" width="420" alt="All four edges lit"></p>
 <p align="center"><img src="docs/panel.png" width="300" alt="Menu bar panel"> &nbsp; <img src="docs/settings.png" width="300" alt="Settings"></p>
 
+## The glass HUD
+Each action has its own jewel tone and motion: sound waves ripple, the sun turns with the light level, keys light in sequence, chevrons stream the way you seek.
+
+<p align="center"><img src="docs/hud.gif" width="600" alt="Glass HUD motion for volume, brightness, keyboard light, mute and media"></p>
+
 ## Install or update
 ```bash
 curl -fsSL https://raw.githubusercontent.com/aminshahsaheb/vetro/main/install.sh | bash

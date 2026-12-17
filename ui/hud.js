@@ -1,75 +1,21 @@
 // Vetro's level HUD. Vetro sends { kind, level 0..1, muted, secs } on every step.
 const $ = (s) => document.querySelector(s);
 
+const SPEAKER = '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>';
+const svg = (body) => `<svg viewBox="0 0 24 24">${body}</svg>`;
 const ICONS = {
-  volume: '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
-  muted: '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>',
-  brightness: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.6"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/></svg>',
-  keyboard: '<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="11" rx="2.5"/><path d="M8 15.5h8"/><path d="M12 2.8v2.4M7 3.8l1 1.6M17 3.8l-1 1.6"/></svg>',
-  monitor: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M9 20h6M12 16.5V20"/></svg>',
-  back: '<svg viewBox="0 0 24 24"><path d="M11.5 7 6 12l5.5 5zM19 7l-5.5 5 5.5 5z"/></svg>',
-  forward: '<svg viewBox="0 0 24 24"><path d="M12.5 7 18 12l-5.5 5zM5 7l5.5 5L5 17z"/></svg>',
-  scrub: '<svg viewBox="0 0 24 24"><path d="M8.5 6.5v11L18 12z"/></svg>',
+  volume: svg(`${SPEAKER}<path class="w1" d="M15.5 9a4 4 0 0 1 0 6"/><path class="w2" d="M18 6.5a7.5 7.5 0 0 1 0 11"/>`),
+  muted: svg(`${SPEAKER}<path class="x" d="m16 9.5 5 5"/><path class="x" d="m21 9.5-5 5"/>`),
+  brightness: svg('<circle cx="12" cy="12" r="3.6"/><path class="sun" d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/>'),
+  keyboard: svg('<rect x="3" y="9" width="18" height="11" rx="2.5"/><path d="M8 16.5h8"/><path class="k k1" d="m6.5 4 1 1.8"/><path class="k k2" d="M12 3v2.6"/><path class="k k3" d="m17.5 4-1 1.8"/>'),
+  monitor: svg('<rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M9 20h6M12 16.5V20"/><circle class="k k1" cx="12" cy="10.2" r="2.2"/>'),
+  back: svg('<path class="c2" d="M11.5 7 6 12l5.5 5z"/><path class="c1" d="M19 7l-5.5 5 5.5 5z"/>'),
+  forward: svg('<path class="c2" d="M12.5 7 18 12l-5.5 5z"/><path class="c1" d="M5 7l5.5 5L5 17z"/>'),
+  scrub: svg('<path class="c1" d="M8.5 6.5v11L18 12z"/>'),
 };
 
-// What the glass bends: a band of Vetro's ribbons, picked per level (the image is 1024 x 1536).
-// Teal waves for sound, amber folds for light, orange for the keyboard; grey when muted.
-const BANDS = {
-  volume: { y: 1270, grey: false },
-  muted: { y: 1270, grey: true },
-  brightness: { y: 560, grey: false },
-  monitor: { y: 560, grey: false },
-  keyboard: { y: 250, grey: false },
-  back: { y: 900, grey: false },
-  forward: { y: 900, grey: false },
-  scrub: { y: 900, grey: false },
-};
-const ribbon = new Image();
-ribbon.src = "backdrops/ribbons-dark.jpg";
-const backdrops = {};
-
-function backdropFor(key) {
-  if (backdrops[key]) return backdrops[key];
-  backdrops[key] = ribbon.decode().then(
-    () =>
-      new Promise((resolve) => {
-        const band = BANDS[key] || BANDS.volume;
-        const c = document.createElement("canvas");
-        c.width = 528;
-        c.height = 108;
-        const g = c.getContext("2d", { willReadFrequently: band.grey });
-        const sw = ribbon.naturalWidth, sh = (sw * c.height) / c.width;
-        g.drawImage(ribbon, 0, band.y - sh / 2, sw, sh, 0, 0, c.width, c.height);
-        if (band.grey) {
-          // No ctx.filter in WebKit: desaturate by hand.
-          const px = g.getImageData(0, 0, c.width, c.height);
-          const d = px.data;
-          for (let i = 0; i < d.length; i += 4) {
-            const y = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
-            d[i] = d[i + 1] = d[i + 2] = y * 0.8;
-          }
-          g.putImageData(px, 0, 0);
-        }
-        c.toBlob((blob) => resolve(blob ? URL.createObjectURL(blob) : null), "image/jpeg", 0.92);
-      }),
-  );
-  return backdrops[key];
-}
-
-// Still glass: the light doesn't follow the pointer (the HUD ignores the mouse anyway).
-customElements.whenDefined("liquid-glass").then(() => {
-  const proto = customElements.get("liquid-glass").prototype;
-  const track = proto.movePointer;
-  if (typeof track !== "function" || proto.movePointer.__still) return;
-  proto.movePointer = function (event) {
-    if (!this.hasAttribute("still")) track.call(this, event);
-  };
-  proto.movePointer.__still = true;
-});
-
-const scene = $("#scene");
-const SPAN = 146 - 6; // the thumb fills the track, 3px in from each side
-let shown = "";
+const SPAN = 146; // the fill's travel inside the track
+let shown = "", last = -1e9, lastHit = -1e9;
 
 // Seconds as the HUD shows them: "+15 s", "−1:30".
 function jump(t) {
@@ -85,51 +31,43 @@ function clock(t) {
   return h ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
 }
 
-function render(h) {
-  if (h.kind === "seek" && h.level >= 0) {
-    // A seek bar: the fill is the playhead's place in the video, the number its time.
-    const key = "scrub";
-    if (key !== shown) {
-      $("#icon").innerHTML = ICONS[key];
-      backdropFor(key).then((url) => url && shown === key && (scene.backdrop = url));
-      shown = key;
-    }
-    $("#thumb").style.width = `${Math.round(Math.min(1, h.level) * SPAN)}px`;
-    document.body.className = "seek scrub";
-    const time = clock(h.secs);
-    $("#pct").textContent = time;
-    $("#pct").style.fontSize = time.length > 5 ? "12px" : ""; // hours: keep it off the track
-    return;
-  }
-  $("#pct").style.fontSize = "";
-  if (h.kind === "seek") {
-    const key = h.secs < 0 ? "back" : "forward";
-    if (key !== shown) {
-      $("#icon").innerHTML = ICONS[key];
-      backdropFor(key).then((url) => url && shown === key && (scene.backdrop = url));
-      shown = key;
-    }
-    // Length unknown: the fill grows with the jump, full at a minute.
-    $("#thumb").style.width = `${Math.round(Math.min(1, Math.abs(h.secs) / 60) * SPAN)}px`;
-    document.body.className = `seek ${key}`;
-    $("#pct").textContent = jump(h.secs);
-    return;
-  }
-  const muted = h.kind === "volume" && h.muted;
-  const key = muted ? "muted" : h.kind;
+// Shows one state. A new appearance plays the entrance; the action's own motion replays at most
+// every 260 ms, so a continuous slide stays calm and costs nothing.
+function paint(key, classes, level, text) {
   if (key !== shown) {
     $("#icon").innerHTML = ICONS[key] || ICONS.volume;
-    backdropFor(key).then((url) => url && shown === key && (scene.backdrop = url));
     shown = key;
   }
-  const level = muted ? 0 : Math.max(0, Math.min(1, h.level));
+  const body = document.body, now = performance.now();
+  const fresh = now - last > 1400; // the window has faded out since the last step
+  last = now;
+  body.style.setProperty("--v", level.toFixed(3));
   $("#thumb").style.width = `${Math.round(level * SPAN)}px`;
-  document.body.className = key;
-  $("#pct").textContent = muted ? "Muted" : `${Math.round(level * 100)}%`;
+  $("#pct").textContent = text;
+  $("#pct").style.fontSize = text.length > 5 ? "11px" : "";
+  if (fresh || now - lastHit > 260) {
+    body.className = classes;
+    void body.offsetWidth; // restart the CSS animations
+    body.className = `${classes} hit${fresh ? " enter" : ""}`;
+    lastHit = now;
+  } else {
+    const keep = ["hit", "enter"].filter((c) => body.classList.contains(c));
+    body.className = [classes, ...keep].join(" ");
+  }
 }
 
-// Ready every level's backdrop now, so the first slide never shows a blank pill.
-Object.keys(BANDS).forEach(backdropFor);
+function render(h) {
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  if (h.kind === "seek" && h.level >= 0) return paint("scrub", "seek scrub", clamp(h.level), clock(h.secs));
+  if (h.kind === "seek") {
+    const key = h.secs < 0 ? "back" : "forward";
+    return paint(key, `seek ${key}`, clamp(Math.abs(h.secs) / 60), jump(h.secs));
+  }
+  if (h.kind === "volume" && h.muted) return paint("muted", "muted", 0, "Muted");
+  const level = clamp(h.level);
+  const low = h.kind === "volume" && level < 0.4 ? " low" : "";
+  paint(h.kind, h.kind + low, level, `${Math.round(level * 100)}%`);
+}
 
 window.__TAURI__?.event.listen("vetro://hud", (e) => render(e.payload));
 
