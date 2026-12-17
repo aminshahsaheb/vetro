@@ -32,3 +32,10 @@ jobs:
           releaseName: Vetro v__VERSION__
           args: --target universal-apple-darwin
           includeUpdaterJson: true
+      - name: Show build errors
+        if: failure()
+        shell: bash
+        run: |
+          msg=$(npm run tauri -- build --target universal-apple-darwin --no-bundle 2>&1 | tail -n 60)
+          msg=${msg//'%'/'%25'}; msg=${msg//$'\n'/'%0A'}
+          echo "::error title=build::$msg"

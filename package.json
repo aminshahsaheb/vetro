@@ -6,6 +6,7 @@
   "license": "GPL-3.0-only",
   "repository": "github:aminshahsaheb/vetro",
   "scripts": {
+    "tauri": "tauri",
     "dev": "tauri dev",
     "build": "tauri build",
     "build:local": "tauri build --bundles app --no-sign -c '{\"bundle\":{\"createUpdaterArtifacts\":false}}'",
