@@ -1,19 +1,18 @@
 // Vetro's level HUD. Vetro sends { kind, level 0..1, muted, secs } on every step.
 const $ = (s) => document.querySelector(s);
 
-const SPEAKER = '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>';
+const SPEAKER = '<path class="f" d="M4.3 9.7h3L12 5.7v12.6l-4.7-4H4.3z"/>';
 const svg = (body) => `<svg viewBox="0 0 24 24">${body}</svg>`;
 const ICONS = {
-  volume: svg(`${SPEAKER}<path class="w1" d="M15.5 9a4 4 0 0 1 0 6"/><path class="w2" d="M18 6.5a7.5 7.5 0 0 1 0 11"/>`),
-  muted: svg(`${SPEAKER}<path class="x" d="m16 9.5 5 5"/><path class="x" d="m21 9.5-5 5"/>`),
-  brightness: svg('<circle cx="12" cy="12" r="3.6"/><path class="sun" d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/>'),
-  keyboard: svg('<rect x="3" y="9" width="18" height="11" rx="2.5"/><path d="M8 16.5h8"/><path class="k k1" d="m6.5 4 1 1.8"/><path class="k k2" d="M12 3v2.6"/><path class="k k3" d="m17.5 4-1 1.8"/>'),
-  monitor: svg('<rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M9 20h6M12 16.5V20"/><circle class="k k1" cx="12" cy="10.2" r="2.2"/>'),
-  back: svg('<path class="c2" d="M11.5 7 6 12l5.5 5z"/><path class="c1" d="M19 7l-5.5 5 5.5 5z"/>'),
-  forward: svg('<path class="c2" d="M12.5 7 18 12l-5.5 5z"/><path class="c1" d="M5 7l5.5 5L5 17z"/>'),
-  scrub: svg('<path class="c1" d="M8.5 6.5v11L18 12z"/>'),
+  volume: svg(`${SPEAKER}<path class="w1" d="M15.4 9.4a3.7 3.7 0 0 1 0 5.2"/><path class="w2" d="M18.1 6.7a7.4 7.4 0 0 1 0 10.6"/>`),
+  muted: svg(`${SPEAKER}<path class="x" d="m16 9.6 4.4 4.8"/><path class="x" d="m20.4 9.6-4.4 4.8"/>`),
+  brightness: svg('<circle class="f" cx="12" cy="12" r="3.9"/><path class="sun" d="M12 2.9v2.1M12 19v2.1M2.9 12H5M19 12h2.1M5.6 5.6l1.5 1.5M16.9 16.9l1.5 1.5M5.6 18.4l1.5-1.5M16.9 7.1l1.5-1.5"/>'),
+  keyboard: svg('<rect x="3" y="9" width="18" height="11" rx="2.6"/><path d="M7.4 12.4h.01M10.5 12.4h.01M13.5 12.4h.01M16.6 12.4h.01M8.6 16.2h6.8"/><path class="k k1" d="m6.6 4.2.9 1.7"/><path class="k k2" d="M12 3.2v2.5"/><path class="k k3" d="m17.4 4.2-.9 1.7"/>'),
+  monitor: svg('<rect x="3" y="4" width="18" height="12.6" rx="2.2"/><path d="M9 20h6M12 16.6V20"/><circle class="f k k1" cx="12" cy="10.3" r="2.1"/>'),
+  back: svg('<path class="f c2" d="M11.2 7.4v9.2L5.7 12z"/><path class="f c1" d="M18.6 7.4v9.2L13.1 12z"/>'),
+  forward: svg('<path class="f c2" d="M12.8 7.4v9.2l5.5-4.6z"/><path class="f c1" d="M5.4 7.4v9.2L10.9 12z"/>'),
+  scrub: svg('<path class="f c1" d="M8.6 6.8v10.4L17.6 12z"/>'),
 };
-
 const SPAN = 146; // the fill's travel inside the track
 let shown = "", last = -1e9, lastHit = -1e9;
 
