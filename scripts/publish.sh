@@ -1,9 +1,14 @@
 #!/bin/bash
 # Builds the universal app and publishes it, with the update feed, as a GitHub release.
 set -euo pipefail
+# A fixed signing identity keeps the Accessibility permission across updates.
+if [ -n "${SIGNING_CERT_P12:-}" ]; then source scripts/ci-signing.sh; fi
 version=$(node -p "require('./src-tauri/tauri.conf.json').version")
 npm run tauri -- build --target universal-apple-darwin
 out=src-tauri/target/universal-apple-darwin/release/bundle
+app=$(ls -d "$out"/macos/*.app)
+codesign --verify --deep --strict "$app"
+echo "::notice title=requirement::$(codesign -dr - "$app" 2>&1 | tr "\n" " ")"
 assets=("$out"/dmg/*.dmg)
 for app in "$out"/macos/*.app.tar.gz; do
   [ -f "$app.sig" ] || continue

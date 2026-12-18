@@ -212,3 +212,4 @@ button:focus-visible,.switch:focus-visible,select:focus-visible{outline:3px soli
 
 :root:root .tile .tx small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2}
 .mirror.editing>.cap,.mirror.editing>.mid{opacity:0!important;visibility:hidden;filter:none;transition:opacity .15s,visibility 0s .15s}
+.guide .hint{display:block;margin-top:8px;font-size:11px;line-height:1.35;color:var(--sub);opacity:.85}

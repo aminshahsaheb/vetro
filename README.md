@@ -35,7 +35,7 @@ curl -fsSL https://raw.githubusercontent.com/aminshahsaheb/vetro/main/install.sh
 ```
 Or download the DMG from [Releases](https://github.com/aminshahsaheb/vetro/releases/latest), drag Vetro to Applications and run `xattr -cr /Applications/Vetro.app`.
 
-Then allow Vetro in **System Settings → Privacy & Security → Accessibility**. Later, **Check for Updates** in the app fetches new releases. Builds are ad-hoc signed (not notarised by Apple), so macOS may ask for Accessibility again after an update.
+Then allow Vetro in **System Settings → Privacy & Security → Accessibility**. Later, **Check for Updates** in the app fetches new releases. Builds are signed with a fixed self-signed identity (not notarised by Apple), so the Accessibility permission you grant survives updates. If it ever sticks on **Needs access** although Vetro is switched on, select it in the list, press **−**, and add it again.
 
 ## Architecture
 ```mermaid

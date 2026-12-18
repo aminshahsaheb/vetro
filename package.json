@@ -1,7 +1,7 @@
 {
   "name": "vetro",
   "private": true,
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Turn your MacBook trackpad edges into volume and brightness controls",
   "license": "GPL-3.0-only",
   "repository": "github:aminshahsaheb/vetro",
