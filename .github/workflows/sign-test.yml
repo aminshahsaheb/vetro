@@ -1,0 +1,19 @@
+name: Sign test
+on: workflow_dispatch
+jobs:
+  test:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sign two different binaries
+        shell: bash
+        env:
+          SIGNING_CERT_P12: ${{ secrets.SIGNING_CERT_P12 }}
+          SIGNING_CERT_PASSWORD: ${{ secrets.SIGNING_CERT_PASSWORD }}
+        run: |
+          source scripts/ci-signing.sh
+          cp /bin/ls "$RUNNER_TEMP/a"; cp /bin/echo "$RUNNER_TEMP/b"
+          for f in a b; do codesign --force --sign "$APPLE_SIGNING_IDENTITY" --options runtime -i com.aminshahsaheb.vetro "$RUNNER_TEMP/$f"; done
+          out="$( (for f in a b; do codesign -dr - "$RUNNER_TEMP/$f" 2>&1; codesign --verify --strict -v "$RUNNER_TEMP/$f" 2>&1; done; security find-identity -p codesigning) 2>&1)"
+          out=${out//'%'/'%25'}; out=${out//$'\n'/'%0A'}
+          echo "::notice title=sign::$out"
