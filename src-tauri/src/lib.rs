@@ -63,6 +63,23 @@ impl Shared {
         if let Some(app) = self.app.get() {
             let payload = c.map(|(control, y)| serde_json::json!({ "control": control, "y": y }));
             let _ = app.emit("vetro://edge", payload);
+            // The same finger drives the soft light along the screen edge.
+            #[cfg(target_os = "macos")]
+            {
+                let live = {
+                    let s = self.settings.read();
+                    c.filter(|_| s.edge_glow).map(|(control, y)| {
+                        let edge = match (control, s.swap_sides) {
+                            (Control::Brightness, false) | (Control::Volume, true) => "left",
+                            (Control::Volume, false) | (Control::Brightness, true) => "right",
+                            (Control::Keyboard, _) => "top",
+                            (Control::Media, _) => "bottom",
+                        };
+                        (edge, y)
+                    })
+                };
+                mac::glow::update(app, live);
+            }
         }
     }
 
@@ -401,6 +418,13 @@ pub fn run() {
             if let Some(w) = app.get_webview_window(mac::hud::HUD) {
                 if let Ok(ns) = w.ns_window() {
                     mac::hud::setup(ns);
+                }
+            }
+
+            #[cfg(target_os = "macos")]
+            if let Some(w) = app.get_webview_window(mac::glow::GLOW) {
+                if let Ok(ns) = w.ns_window() {
+                    mac::glow::setup(ns);
                 }
             }
 

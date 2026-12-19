@@ -5,7 +5,8 @@
   "windows": [
     "panel",
     "preview",
-    "hud"
+    "hud",
+    "glow"
   ],
   "permissions": [
     "core:default",

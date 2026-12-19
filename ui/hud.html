@@ -53,6 +53,10 @@ body.back{--dir:-1}
 @keyframes pulse{45%{transform:scale(1.4)}}
 @keyframes shake{20%{transform:translateX(-3px)}45%{transform:translateX(3px)}70%{transform:translateX(-1.5px)}}
 @keyframes draw{from{stroke-dashoffset:8}}
+.hud{box-shadow:inset 0 -1px 2px rgba(var(--hi),.34),inset 1.5px 0 2px rgba(126,214,255,.24),inset -1.5px 0 2px rgba(255,138,190,.22),inset 0 0 0 2px rgba(255,255,255,.04),inset 0 0 8px rgba(255,255,255,.14),inset 0 0 15px rgba(var(--mid),.17)}
+.bead::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(120% 85% at 50% 118%,rgba(255,255,255,.55),transparent 46%),radial-gradient(90% 60% at 50% -12%,rgba(0,0,0,.3),transparent 58%)}
+.limit #thumb::after{animation:limit .34s ease-out}
+@keyframes limit{40%{transform:scale(1.55);box-shadow:0 0 18px rgb(var(--hi)),0 0 6px rgb(var(--mid))}}
 @media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>

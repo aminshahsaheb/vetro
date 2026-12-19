@@ -65,7 +65,8 @@ function render(h) {
   if (h.kind === "volume" && h.muted) return paint("muted", "muted", 0, "Muted");
   const level = clamp(h.level);
   const low = h.kind === "volume" && level < 0.4 ? " low" : "";
-  paint(h.kind, h.kind + low, level, `${Math.round(level * 100)}%`);
+  const limit = level >= 0.995 || level <= 0.005 ? " limit" : "";
+  paint(h.kind, h.kind + low + limit, level, `${Math.round(level * 100)}%`);
 }
 
 window.__TAURI__?.event.listen("vetro://hud", (e) => render(e.payload));

@@ -108,6 +108,9 @@ pub struct Settings {
     /// Vetro sets the levels itself and shows its own HUD with the percentage, instead of
     /// pressing the keys (macOS's HUD has no number).
     pub level_hud: bool,
+    /// A soft light along the screen edge being slid, following the finger.
+    #[serde(default = "on")]
+    pub edge_glow: bool,
     /// Brightness for external monitors over DDC/CI (Apple silicon), on monitors that answer it.
     /// Saved under a new name: the old beta switch was off for everyone, and this default is on.
     #[serde(rename = "monitorBrightness")]
@@ -148,6 +151,7 @@ impl Default for Settings {
             fine_control: true,
             precise_sliding: false,
             level_hud: true,
+            edge_glow: true,
             // Only used on monitors that answer a DDC/CI read; others get the key.
             external_monitors: true,
             appearance: Appearance::Dark,
@@ -194,4 +198,8 @@ impl Settings {
         self.edge_width = self.edge_width.clamp(0.03, 0.15);
         self
     }
+}
+
+fn on() -> bool {
+    true
 }

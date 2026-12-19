@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Vetro glow</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;pointer-events:none}
+/* Four strips hug the screen edges. Only transform and opacity change while sliding. */
+.e{position:fixed;opacity:0;will-change:opacity;--p:.5;--s:1}
+.e.right{right:0;top:0;bottom:0;width:110px;--c:82,164,255}
+.e.left{left:0;top:0;bottom:0;width:110px;--c:238,193,100}
+.e.top{top:0;left:0;right:0;height:110px;--c:168,126,244}
+.e.bottom{bottom:0;left:0;right:0;height:110px;--c:238,108,144}
+.b{position:absolute;will-change:transform;background:radial-gradient(closest-side,rgba(var(--c),.72),rgba(var(--c),.3) 44%,rgba(var(--c),.09) 72%,transparent)}
+.b2{background:radial-gradient(closest-side,rgba(var(--c),.3),rgba(var(--c),.1) 60%,transparent)}
+/* Half of each ellipse sits off screen, so only a slim curve enters. */
+.right .b,.left .b{width:150px;height:520px;top:-260px}.right .b2,.left .b2{width:240px;height:940px;top:-470px}
+.right .b{right:-75px;transform:translateY(calc(var(--p)*100vh)) scaleY(var(--s))}.right .b2{right:-120px;transform:translateY(calc(var(--q)*100vh))}
+.left .b{left:-75px;transform:translateY(calc(var(--p)*100vh)) scaleY(var(--s))}.left .b2{left:-120px;transform:translateY(calc(var(--q)*100vh))}
+.top .b,.bottom .b{height:150px;width:520px;left:-260px}.top .b2,.bottom .b2{height:240px;width:940px;left:-470px}
+.top .b{top:-75px;transform:translateX(calc(var(--p)*100vw)) scaleX(var(--s))}.top .b2{top:-120px;transform:translateX(calc(var(--q)*100vw))}
+.bottom .b{bottom:-75px;transform:translateX(calc(var(--p)*100vw)) scaleX(var(--s))}.bottom .b2{bottom:-120px;transform:translateX(calc(var(--q)*100vw))}
+/* A hairline along the edge brightens near the finger. */
+.l{position:absolute;opacity:.9}
+.right .l,.left .l{top:0;bottom:0;width:3px;background:linear-gradient(to bottom,transparent calc(var(--p)*100% - 22%),rgba(var(--c),.85) calc(var(--p)*100%),transparent calc(var(--p)*100% + 22%))}
+.right .l{right:0}.left .l{left:0}
+.top .l,.bottom .l{left:0;right:0;height:3px;background:linear-gradient(to right,transparent calc(var(--p)*100% - 22%),rgba(var(--c),.85) calc(var(--p)*100%),transparent calc(var(--p)*100% + 22%))}
+.top .l{top:0}.bottom .l{bottom:0}
+</style>
+</head>
+<body>
+<div class="e right" id="right"><i class="b b2"></i><i class="b"></i><i class="l"></i></div>
+<div class="e left" id="left"><i class="b b2"></i><i class="b"></i><i class="l"></i></div>
+<div class="e top" id="top"><i class="b b2"></i><i class="b"></i><i class="l"></i></div>
+<div class="e bottom" id="bottom"><i class="b b2"></i><i class="b"></i><i class="l"></i></div>
+<script src="glow.js"></script>
+</body>
+</html>
