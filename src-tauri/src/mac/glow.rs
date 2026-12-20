@@ -26,8 +26,9 @@ pub fn setup(ns: *mut c_void) {
         let _: () = msg_send![w, setIgnoresMouseEvents: true];
         // Above full-screen apps and the menu bar (the screen-saver level).
         let _: () = msg_send![w, setLevel: 1000isize];
-        // canJoinAllSpaces | stationary | ignoresCycle | fullScreenAuxiliary
-        let behavior: usize = (1 << 0) | (1 << 4) | (1 << 6) | (1 << 8);
+        // canJoinAllSpaces | ignoresCycle | fullScreenAuxiliary. Not stationary: that makes a
+        // window behave like a desktop widget, which full-screen Spaces leave out.
+        let behavior: usize = (1 << 0) | (1 << 6) | (1 << 8);
         let _: () = msg_send![w, setCollectionBehavior: behavior];
         let _: () = msg_send![w, setHasShadow: Bool::NO];
         let _: () = msg_send![w, setAlphaValue: 0.0f64];
@@ -89,6 +90,12 @@ fn place(app: &AppHandle) {
                 && mouse.y <= f.origin.y + f.size.height
             {
                 let w = ns as *mut AnyObject;
+                // Set again on every show, in case anything reset them.
+                let _: () = msg_send![w, setLevel: 1000isize];
+                let behavior: usize = (1 << 0) | (1 << 6) | (1 << 8);
+                let _: () = msg_send![w, setCollectionBehavior: behavior];
+                let _: () = msg_send![w, setCanHide: Bool::NO];
+                log::info!("vetro: glow over a {:.0}x{:.0} screen", f.size.width, f.size.height);
                 let _: () = msg_send![w, setFrame: f, display: false];
                 let _: () = msg_send![w, setAlphaValue: 1.0f64];
                 let _: () = msg_send![w, orderFrontRegardless];
@@ -96,4 +103,18 @@ fn place(app: &AppHandle) {
             }
         }
     }
+}
+
+/// A short sweep along all four edges, so the light can be seen without touching the trackpad.
+pub fn demo(app: &AppHandle) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        for edge in ["right", "left", "top", "bottom"] {
+            for i in 0..40 {
+                update(&app, Some((edge, 0.1 + 0.8 * (i as f32 / 39.0))));
+                std::thread::sleep(Duration::from_millis(28));
+            }
+        }
+        update(&app, None);
+    });
 }

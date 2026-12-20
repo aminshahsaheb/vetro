@@ -36,8 +36,9 @@ body.muted #thumb{opacity:0}
 .enter .sweep{animation:sweep .7s .06s cubic-bezier(.4,0,.2,1)}
 .hit .ring{animation:ring .5s ease-out}
 .hit.volume .w1{animation:wave .34s ease-out}.hit.volume .w2{animation:wave .34s .07s ease-out backwards}
-.low .w2{opacity:.22}
-.sun{transform-origin:12px 12px;transform:rotate(calc(var(--v,0)*135deg)) scale(calc(.8 + var(--v,0)*.2));transition:transform .18s ease-out}
+.w1,.w2,.w3,.k{opacity:.16;transition:opacity .16s}
+.a1 .w1,.a2 .w2,.a3 .w3,.a1 .k1,.a2 .k2,.a3 .k3{opacity:1}
+.sun{transform-origin:12px 12px;transform:rotate(calc(var(--v,0)*200deg)) scale(calc(.74 + var(--v,0)*.5));stroke-width:calc(1.2px + var(--v,0)*1.3px);transition:transform .18s ease-out}
 .hit .k{animation:key .4s ease-out backwards}.hit .k2{animation-delay:.06s}.hit .k3{animation-delay:.12s}
 .hit .c1,.hit .c2{animation:stream .32s cubic-bezier(.22,1,.36,1) backwards}.hit .c2{animation-delay:.07s}
 body.back{--dir:-1}
@@ -57,6 +58,19 @@ body.back{--dir:-1}
 .bead::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(120% 85% at 50% 118%,rgba(255,255,255,.55),transparent 46%),radial-gradient(90% 60% at 50% -12%,rgba(0,0,0,.3),transparent 58%)}
 .limit #thumb::after{animation:limit .34s ease-out}
 @keyframes limit{40%{transform:scale(1.55);box-shadow:0 0 18px rgb(var(--hi)),0 0 6px rgb(var(--mid))}}
+/* The level shows in the glass itself: aura, glyph glow, a pop on every step, a ruler on the track. */
+.bead{box-shadow:inset 0 1px 0 rgba(255,255,255,.62),inset 0 -3px 5px rgba(0,0,0,.24),0 0 calc(6px + var(--v,0)*30px) rgba(var(--mid),calc(.4 + var(--v,0)*.55)),0 3px 6px rgba(0,0,0,.35)}
+#icon svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.38)) drop-shadow(0 0 calc(1px + var(--v,0)*7px) rgba(255,255,255,calc(.2 + var(--v,0)*.7)))}
+.hit #icon{animation:pop .3s ease-out}
+.track{background:repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 1px,transparent 1px 14.6px),linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.26))}
+.bead{background:radial-gradient(circle at calc(24% + var(--v,0)*34%) 20%,rgba(255,255,255,.75),transparent 36%),linear-gradient(160deg,rgb(var(--hi)),rgb(var(--mid)) 40%,rgb(var(--deep)))}
+.track::before{content:"";position:absolute;top:-15px;height:40px;width:70px;left:calc(var(--v,0)*146px - 35px);background:radial-gradient(closest-side,rgba(var(--mid),.6),transparent);transition:left .14s cubic-bezier(.25,1,.4,1);pointer-events:none}
+.hit.volume #icon .f{transform-box:fill-box;transform-origin:30% 50%;animation:cone .26s ease-out}
+.hit.brightness .bead,.hit.monitor .bead{animation:wob .42s ease-out}
+.hit .ring{border-width:2px}
+@keyframes cone{40%{transform:scaleX(.8)}}
+@keyframes wob{25%{transform:rotate(-9deg) scale(1.08)}60%{transform:rotate(6deg)}}
+@keyframes pop{35%{transform:scale(1.2)}}
 @media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>

@@ -201,6 +201,10 @@ fn set_settings(app: AppHandle, shared: tauri::State<'_, Arc<Shared>>, patch: se
             log::warn!("autostart: {e}");
         }
     }
+    #[cfg(target_os = "macos")]
+    if !before.edge_glow && next.edge_glow {
+        mac::glow::demo(&app);
+    }
     if before.appearance != next.appearance {
         apply_appearance(&app, next.appearance);
     }

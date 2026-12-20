@@ -1,42 +1,53 @@
-// Vetro's edge glow. Rust sends { edge, y } about 30 times a second while an edge is slid, and
-// null when the finger lifts. The light eases toward the finger (a little late, so it ripples)
-// and the loop stops by itself once everything is at rest.
+// Vetro's edge glow: light that pours in from the screen edge being slid, follows the finger on
+// a spring, stretches with speed, and drains back out when the finger lifts. Rust sends
+// { edge, y } about 30 times a second while an edge is slid, and null when the finger lifts.
+// The loop runs only while something is visible.
 const EDGES = ["right", "left", "top", "bottom"];
 const els = Object.fromEntries(EDGES.map((e) => [e, document.getElementById(e)]));
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let edge = null; // the edge being slid
-let want = 0.5; // where the finger is, 0..1 along that edge
-let p = 0.5, q = 0.5, v = 0, vel = 0, shown = null, raf = 0;
-
 // y runs bottom to top on the sides and left to right on top and bottom.
 const along = (e, y) => (e === "left" || e === "right" ? 1 - y : y);
 
-function frame() {
+let edge = null, shown = null, want = 0.5;
+let p = 0.5, vp = 0, q = 0.5, d = 0, vd = 0, raf = 0, last = 0;
+
+function frame(now) {
   raf = 0;
+  const dt = Math.min(0.034, (now - last) / 1000 || 0.016);
+  last = now;
   const e = edge || shown;
   if (!e) return;
-  vel = vel * 0.6 + (want - p) * 0.2;
-  p = still ? want : p + vel;
-  q += (p - q) * 0.09; // the soft wake lags behind
-  v += ((edge ? 1 : 0) - v) * (edge ? 0.22 : 0.08);
-  const el = els[e].style;
-  el.opacity = (v * 0.9).toFixed(3);
-  el.setProperty("--p", p.toFixed(4));
-  el.setProperty("--q", q.toFixed(4));
-  el.setProperty("--s", (1 + Math.min(Math.abs(vel) * 18, 0.7)).toFixed(3)); // stretches as it moves
-  if (edge || v > 0.01 || Math.abs(vel) > 0.0004) raf = requestAnimationFrame(frame);
+  // The light trails the finger on a soft spring, so it settles with a slight ripple.
+  vp += (260 * (want - p) - 24 * vp) * dt;
+  p += vp * dt;
+  if (still) { p = want; vp = 0; }
+  q += (p - q) * Math.min(1, dt * 5); // the wake lags further behind
+  // Pouring in and draining out is underdamped: it swells a little past full, then settles.
+  vd += (190 * ((edge ? 1 : 0) - d) - 15 * vd) * dt;
+  d += vd * dt;
+  if (d < 0) { d = 0; vd = 0; }
+  const speed = Math.min(1, Math.abs(vp) * 2.2);
+  const s = els[e].style;
+  s.opacity = Math.min(1, d * 1.25).toFixed(3);
+  s.setProperty("--p", p.toFixed(4));
+  s.setProperty("--q", q.toFixed(4));
+  s.setProperty("--d", d.toFixed(3));
+  s.setProperty("--st", (1 + speed * 0.55).toFixed(3)); // stretches along the edge as it moves
+  s.setProperty("--sq", (1 - speed * 0.12).toFixed(3)); // and flattens a touch
+  if (edge || d > 0.01 || Math.abs(vd) > 0.01) raf = requestAnimationFrame(frame);
   else {
-    el.opacity = 0;
+    s.opacity = 0;
     shown = null;
   }
 }
 
 function set(c) {
-  if (c && EDGES.includes(c.edge)) {
+  if (c && els[c.edge]) {
     if (c.edge !== edge) {
       if (shown && shown !== c.edge) els[shown].style.opacity = 0;
-      p = q = want = along(c.edge, c.y);
-      vel = 0;
+      if (shown !== c.edge) { d = 0; vd = 0; }
+      p = q = along(c.edge, c.y);
+      vp = 0;
     }
     edge = shown = c.edge;
     want = along(c.edge, c.y);

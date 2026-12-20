@@ -4,7 +4,7 @@ const $ = (s) => document.querySelector(s);
 const SPEAKER = '<path class="f" d="M4.3 9.7h3L12 5.7v12.6l-4.7-4H4.3z"/>';
 const svg = (body) => `<svg viewBox="0 0 24 24">${body}</svg>`;
 const ICONS = {
-  volume: svg(`${SPEAKER}<path class="w1" d="M15.4 9.4a3.7 3.7 0 0 1 0 5.2"/><path class="w2" d="M18.1 6.7a7.4 7.4 0 0 1 0 10.6"/>`),
+  volume: svg(`${SPEAKER}<path class="w1" d="M15.4 9.4a3.7 3.7 0 0 1 0 5.2"/><path class="w2" d="M18.1 6.7a7.4 7.4 0 0 1 0 10.6"/><path class="w3" d="M20.7 4a11 11 0 0 1 0 16"/>`),
   muted: svg(`${SPEAKER}<path class="x" d="m16 9.6 4.4 4.8"/><path class="x" d="m20.4 9.6-4.4 4.8"/>`),
   brightness: svg('<circle class="f" cx="12" cy="12" r="3.9"/><path class="sun" d="M12 2.9v2.1M12 19v2.1M2.9 12H5M19 12h2.1M5.6 5.6l1.5 1.5M16.9 16.9l1.5 1.5M5.6 18.4l1.5-1.5M16.9 7.1l1.5-1.5"/>'),
   keyboard: svg('<rect x="3" y="9" width="18" height="11" rx="2.6"/><path d="M7.4 12.4h.01M10.5 12.4h.01M13.5 12.4h.01M16.6 12.4h.01M8.6 16.2h6.8"/><path class="k k1" d="m6.6 4.2.9 1.7"/><path class="k k2" d="M12 3.2v2.5"/><path class="k k3" d="m17.4 4.2-.9 1.7"/>'),
@@ -64,9 +64,9 @@ function render(h) {
   }
   if (h.kind === "volume" && h.muted) return paint("muted", "muted", 0, "Muted");
   const level = clamp(h.level);
-  const low = h.kind === "volume" && level < 0.4 ? " low" : "";
+  const a = level > 0.72 ? " a1 a2 a3" : level > 0.38 ? " a1 a2" : level > 0.02 ? " a1" : "";
   const limit = level >= 0.995 || level <= 0.005 ? " limit" : "";
-  paint(h.kind, h.kind + low + limit, level, `${Math.round(level * 100)}%`);
+  paint(h.kind, h.kind + a + limit, level, `${Math.round(level * 100)}%`);
 }
 
 window.__TAURI__?.event.listen("vetro://hud", (e) => render(e.payload));

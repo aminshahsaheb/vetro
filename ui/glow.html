@@ -5,34 +5,38 @@
 <title>Vetro glow</title>
 <style>
 html,body{margin:0;height:100%;background:transparent;overflow:hidden;pointer-events:none}
-/* Four strips hug the screen edges. Only transform and opacity change while sliding. */
-.e{position:fixed;opacity:0;will-change:opacity;--p:.5;--s:1}
-.e.right{right:0;top:0;bottom:0;width:110px;--c:82,164,255}
-.e.left{left:0;top:0;bottom:0;width:110px;--c:238,193,100}
-.e.top{top:0;left:0;right:0;height:110px;--c:168,126,244}
-.e.bottom{bottom:0;left:0;right:0;height:110px;--c:238,108,144}
-.b{position:absolute;will-change:transform;background:radial-gradient(closest-side,rgba(var(--c),.72),rgba(var(--c),.3) 44%,rgba(var(--c),.09) 72%,transparent)}
-.b2{background:radial-gradient(closest-side,rgba(var(--c),.3),rgba(var(--c),.1) 60%,transparent)}
-/* Half of each ellipse sits off screen, so only a slim curve enters. */
-.right .b,.left .b{width:150px;height:520px;top:-260px}.right .b2,.left .b2{width:240px;height:940px;top:-470px}
-.right .b{right:-75px;transform:translateY(calc(var(--p)*100vh)) scaleY(var(--s))}.right .b2{right:-120px;transform:translateY(calc(var(--q)*100vh))}
-.left .b{left:-75px;transform:translateY(calc(var(--p)*100vh)) scaleY(var(--s))}.left .b2{left:-120px;transform:translateY(calc(var(--q)*100vh))}
-.top .b,.bottom .b{height:150px;width:520px;left:-260px}.top .b2,.bottom .b2{height:240px;width:940px;left:-470px}
-.top .b{top:-75px;transform:translateX(calc(var(--p)*100vw)) scaleX(var(--s))}.top .b2{top:-120px;transform:translateX(calc(var(--q)*100vw))}
-.bottom .b{bottom:-75px;transform:translateX(calc(var(--p)*100vw)) scaleX(var(--s))}.bottom .b2{bottom:-120px;transform:translateX(calc(var(--q)*100vw))}
-/* A hairline along the edge brightens near the finger. */
-.l{position:absolute;opacity:.9}
-.right .l,.left .l{top:0;bottom:0;width:3px;background:linear-gradient(to bottom,transparent calc(var(--p)*100% - 22%),rgba(var(--c),.85) calc(var(--p)*100%),transparent calc(var(--p)*100% + 22%))}
-.right .l{right:0}.left .l{left:0}
-.top .l,.bottom .l{left:0;right:0;height:3px;background:linear-gradient(to right,transparent calc(var(--p)*100% - 22%),rgba(var(--c),.85) calc(var(--p)*100%),transparent calc(var(--p)*100% + 22%))}
-.top .l{top:0}.bottom .l{bottom:0}
+/* One zero-size anchor per screen edge; the light lives in its children and only ever changes
+   transform and opacity. --p/--q: finger and wake along the edge, --d: depth, --st/--sq: stretch
+   and squash with speed. */
+.e{position:fixed;opacity:0;will-change:opacity;--p:.5;--q:.5;--d:0;--st:1;--sq:1;--k:0}
+.right{right:0;top:0;bottom:0;--c:82,164,255;--hi:204,231,255;--lo:22,82,208;--at:100% 50%}
+.left{left:0;top:0;bottom:0;--c:238,193,100;--hi:255,243,212;--lo:172,114,36;--at:0% 50%}
+.top{top:0;left:0;right:0;--c:168,126,244;--hi:236,222,255;--lo:88,52,186;--at:50% 0%}
+.bottom{bottom:0;left:0;right:0;--c:238,108,144;--hi:255,220,229;--lo:158,32,86;--at:50% 100%}
+.v{--rad:100% 50%}.hz{--rad:50% 100%}
+.e i{position:absolute;will-change:transform;--pp:var(--p)}
+.right i{right:0;transform-origin:100% 50%}.left i{left:0;transform-origin:0 50%}
+.top i{top:0;transform-origin:50% 0}.bottom i{bottom:0;transform-origin:50% 100%}
+.v i{width:var(--b);height:var(--a);margin-top:calc(var(--a)/-2);transform:translateY(calc(var(--pp)*100vh)) scale(calc((.18 + .82*var(--d))*var(--sq)),var(--st))}
+.hz i{width:var(--a);height:var(--b);margin-left:calc(var(--a)/-2);transform:translateX(calc(var(--pp)*100vw)) scale(var(--st),calc((.18 + .82*var(--d))*var(--sq)))}
+/* wake: widest and faintest, lags behind */
+.w{--a:1100px;--b:380px;--pp:var(--q);background:radial-gradient(ellipse var(--rad) at var(--at),rgba(var(--c),.17),rgba(var(--lo),.05) 60%,transparent)}
+/* halo: a lighter tint, so the glow has depth instead of one flat colour */
+.h{--a:640px;--b:250px;background:radial-gradient(ellipse var(--rad) at var(--at),rgba(var(--hi),.34),rgba(var(--c),.16) 40%,rgba(var(--lo),.06) 70%,transparent)}
+/* core: brightest at the screen border, falling away inward */
+.c{--a:340px;--b:150px;background:radial-gradient(ellipse var(--rad) at var(--at),rgba(var(--hi),.95),rgba(var(--c),.78) 26%,rgba(var(--c),.3) 56%,rgba(var(--lo),.07) 82%,transparent)}
+/* glint: a small hot spot exactly under the finger, plus a short rim of light */
+.s{--a:70px;--b:70px;background:radial-gradient(closest-side at var(--at),#fff,rgba(var(--hi),.65) 30%,transparent)}
+.v .s{transform:translateY(calc(var(--p)*100vh)) scale(calc(.4 + .6*var(--d)))}.hz .s{transform:translateX(calc(var(--p)*100vw)) scale(calc(.4 + .6*var(--d)))}
+.r{--a:220px;--b:3px;background:linear-gradient(var(--dir),transparent,rgba(var(--hi),.95),transparent)}
+.v .r{--dir:to bottom;transform:translateY(calc(var(--p)*100vh)) scaleY(var(--st))}.hz .r{--dir:to right;transform:translateX(calc(var(--p)*100vw)) scaleX(var(--st))}
 </style>
 </head>
 <body>
-<div class="e right" id="right"><i class="b b2"></i><i class="b"></i><i class="l"></i></div>
-<div class="e left" id="left"><i class="b b2"></i><i class="b"></i><i class="l"></i></div>
-<div class="e top" id="top"><i class="b b2"></i><i class="b"></i><i class="l"></i></div>
-<div class="e bottom" id="bottom"><i class="b b2"></i><i class="b"></i><i class="l"></i></div>
+<div class="e right v" id="right"><i class="w"></i><i class="h"></i><i class="c"></i><i class="r"></i><i class="s"></i></div>
+<div class="e left v" id="left"><i class="w"></i><i class="h"></i><i class="c"></i><i class="r"></i><i class="s"></i></div>
+<div class="e top hz" id="top"><i class="w"></i><i class="h"></i><i class="c"></i><i class="r"></i><i class="s"></i></div>
+<div class="e bottom hz" id="bottom"><i class="w"></i><i class="h"></i><i class="c"></i><i class="r"></i><i class="s"></i></div>
 <script src="glow.js"></script>
 </body>
 </html>
