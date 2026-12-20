@@ -32,3 +32,9 @@ jobs:
         run: cargo clippy --all-targets -- -D warnings
       - name: Test
         run: cargo test --lib
+      - name: Show compiler errors
+        if: failure()
+        run: |
+          msg=$(cargo clippy --all-targets --message-format short -- -D warnings 2>&1 | grep -E 'error|warning' | head -20)
+          msg=${msg//'%'/'%25'}; msg=${msg//$'\n'/'%0A'}
+          echo "::error title=clippy::$msg"

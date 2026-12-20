@@ -4,9 +4,9 @@
 
 use objc2::msg_send;
 use objc2::runtime::{AnyClass, AnyObject, Bool};
-use objc2_foundation::{NSPoint, NSRect};
-use std::ffi::c_void;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use objc2_foundation::{NSPoint, NSRect, NSSize};
+use std::ptr::null_mut;
+use std::sync::atomic::{AtomicBool, AtomicPtr, AtomicU64, Ordering};
 use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager};
 
@@ -16,22 +16,82 @@ const HIDE_AFTER_MS: u64 = 700;
 
 static GEN: AtomicU64 = AtomicU64::new(0);
 static SHOWN: AtomicBool = AtomicBool::new(false);
+/// The panel hosting the glow's web view (see `setup`); null until it exists.
+static PANEL: AtomicPtr<AnyObject> = AtomicPtr::new(null_mut());
 
-pub fn setup(ns: *mut c_void) {
-    if ns.is_null() {
-        return;
+/// macOS only shows a window above another app's full-screen Space when it is a non-activating
+/// panel, so the glow's web view is moved from its plain window into one. The plain window stays
+/// as a fallback.
+pub fn setup(app: &AppHandle) {
+    let Some(win) = app.get_webview_window(GLOW) else { return };
+    if let Ok(ns) = win.ns_window() {
+        unsafe { configure(ns as *mut AnyObject) };
     }
-    unsafe {
-        let w = ns as *mut AnyObject;
-        let _: () = msg_send![w, setIgnoresMouseEvents: true];
-        // Above full-screen apps and the menu bar (the screen-saver level).
-        let _: () = msg_send![w, setLevel: 1000isize];
-        // canJoinAllSpaces | ignoresCycle | fullScreenAuxiliary. Not stationary: that makes a
-        // window behave like a desktop widget, which full-screen Spaces leave out.
-        let behavior: usize = (1 << 0) | (1 << 6) | (1 << 8);
-        let _: () = msg_send![w, setCollectionBehavior: behavior];
-        let _: () = msg_send![w, setHasShadow: Bool::NO];
-        let _: () = msg_send![w, setAlphaValue: 0.0f64];
+    let _ = win.with_webview(|wv| unsafe {
+        match make_panel(wv.inner() as *mut AnyObject) {
+            Some(panel) => {
+                PANEL.store(panel, Ordering::Release);
+                log::info!("vetro: glow panel ready");
+            }
+            None => log::warn!("vetro: glow panel unavailable, using a plain window"),
+        }
+    });
+}
+
+/// Click-through, clear, above everything, on every Space including full-screen ones.
+unsafe fn configure(w: *mut AnyObject) {
+    let _: () = msg_send![w, setIgnoresMouseEvents: true];
+    // The screen-saver level, above full-screen apps and the menu bar.
+    let _: () = msg_send![w, setLevel: 1000isize];
+    // canJoinAllSpaces | ignoresCycle | fullScreenAuxiliary. Not stationary: that makes a
+    // window behave like a desktop widget, which full-screen Spaces leave out.
+    let behavior: usize = (1 << 0) | (1 << 6) | (1 << 8);
+    let _: () = msg_send![w, setCollectionBehavior: behavior];
+    let _: () = msg_send![w, setCanHide: Bool::NO];
+    let _: () = msg_send![w, setHasShadow: Bool::NO];
+    let _: () = msg_send![w, setAlphaValue: 0.0f64];
+}
+
+unsafe fn make_panel(web: *mut AnyObject) -> Option<*mut AnyObject> {
+    if web.is_null() {
+        return None;
+    }
+    let cls = AnyClass::get(c"NSPanel")?;
+    let rect = NSRect::new(NSPoint::new(0.0, 0.0), NSSize::new(800.0, 600.0));
+    let alloc: *mut AnyObject = msg_send![cls, alloc];
+    // Borderless, and non-activating (1 << 7), so it never takes focus from the app in front.
+    let panel: *mut AnyObject = msg_send![
+        alloc,
+        initWithContentRect: rect,
+        styleMask: 1usize << 7,
+        backing: 2usize,
+        defer: false
+    ];
+    if panel.is_null() {
+        return None;
+    }
+    configure(panel);
+    let clear: *mut AnyObject = msg_send![AnyClass::get(c"NSColor")?, clearColor];
+    let _: () = msg_send![panel, setOpaque: false];
+    let _: () = msg_send![panel, setBackgroundColor: clear];
+    let _: () = msg_send![panel, setReleasedWhenClosed: false];
+    let _: () = msg_send![panel, setHidesOnDeactivate: false];
+    let _: () = msg_send![panel, setFloatingPanel: true];
+    let _: () = msg_send![web, removeFromSuperview];
+    let _: () = msg_send![web, setAutoresizingMask: 18usize]; // width and height follow the panel
+    let _: () = msg_send![panel, setContentView: web];
+    Some(panel)
+}
+
+/// The panel when it exists, otherwise the plain window.
+fn target(app: &AppHandle) -> *mut AnyObject {
+    let panel = PANEL.load(Ordering::Acquire);
+    if !panel.is_null() {
+        return panel;
+    }
+    match app.get_webview_window(GLOW).map(|w| w.ns_window()) {
+        Some(Ok(ns)) => ns as *mut AnyObject,
+        _ => null_mut(),
     }
 }
 
@@ -61,9 +121,10 @@ pub fn update(app: &AppHandle, live: Option<(&'static str, f32)>) {
                 SHOWN.store(false, Ordering::Release);
                 let handle = app.clone();
                 let _ = app.run_on_main_thread(move || {
-                    if let Some(Ok(ns)) = handle.get_webview_window(GLOW).map(|w| w.ns_window()) {
+                    let w = target(&handle);
+                    if !w.is_null() {
                         unsafe {
-                            let _: () = msg_send![ns as *mut AnyObject, setAlphaValue: 0.0f64];
+                            let _: () = msg_send![w, setAlphaValue: 0.0f64];
                         }
                     }
                 });
@@ -74,7 +135,10 @@ pub fn update(app: &AppHandle, live: Option<(&'static str, f32)>) {
 
 /// Covers the screen the pointer is on.
 fn place(app: &AppHandle) {
-    let Some(Ok(ns)) = app.get_webview_window(GLOW).map(|w| w.ns_window()) else { return };
+    let w = target(app);
+    if w.is_null() {
+        return;
+    }
     unsafe {
         let Some(ev) = AnyClass::get(c"NSEvent") else { return };
         let Some(scr) = AnyClass::get(c"NSScreen") else { return };
@@ -89,13 +153,10 @@ fn place(app: &AppHandle) {
                 && mouse.y >= f.origin.y
                 && mouse.y <= f.origin.y + f.size.height
             {
-                let w = ns as *mut AnyObject;
-                // Set again on every show, in case anything reset them.
+                log::info!("vetro: glow over a {:.0}x{:.0} screen", f.size.width, f.size.height);
                 let _: () = msg_send![w, setLevel: 1000isize];
                 let behavior: usize = (1 << 0) | (1 << 6) | (1 << 8);
                 let _: () = msg_send![w, setCollectionBehavior: behavior];
-                let _: () = msg_send![w, setCanHide: Bool::NO];
-                log::info!("vetro: glow over a {:.0}x{:.0} screen", f.size.width, f.size.height);
                 let _: () = msg_send![w, setFrame: f, display: false];
                 let _: () = msg_send![w, setAlphaValue: 1.0f64];
                 let _: () = msg_send![w, orderFrontRegardless];

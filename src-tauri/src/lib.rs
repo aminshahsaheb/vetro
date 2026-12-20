@@ -426,11 +426,7 @@ pub fn run() {
             }
 
             #[cfg(target_os = "macos")]
-            if let Some(w) = app.get_webview_window(mac::glow::GLOW) {
-                if let Ok(ns) = w.ns_window() {
-                    mac::glow::setup(ns);
-                }
-            }
+            mac::glow::setup(app.handle());
 
             let icon = tauri::image::Image::from_bytes(include_bytes!("../icons/tray.png"))?;
             TrayIconBuilder::with_id("vetro")
