@@ -17,8 +17,8 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;pointer-ev
 .e i{position:absolute;will-change:transform;--pp:var(--p)}
 .right i{right:0;transform-origin:100% 50%}.left i{left:0;transform-origin:0 50%}
 .top i{top:0;transform-origin:50% 0}.bottom i{bottom:0;transform-origin:50% 100%}
-.v i{width:var(--b);height:var(--a);margin-top:calc(var(--a)/-2);transform:translateY(calc(var(--pp)*100vh)) scale(calc((.18 + .82*var(--d))*var(--sq)),var(--st))}
-.hz i{width:var(--a);height:var(--b);margin-left:calc(var(--a)/-2);transform:translateX(calc(var(--pp)*100vw)) scale(var(--st),calc((.18 + .82*var(--d))*var(--sq)))}
+.v i{width:var(--b);height:var(--a);margin-top:calc(var(--a)/-2);transform:translateY(calc(var(--pp)*100vh)) scale(calc((.18 + .82*var(--d))*var(--sq)*var(--gs,1)),calc(var(--st)*(.6 + .4*var(--gs,1))))}
+.hz i{width:var(--a);height:var(--b);margin-left:calc(var(--a)/-2);transform:translateX(calc(var(--pp)*100vw)) scale(calc(var(--st)*(.6 + .4*var(--gs,1))),calc((.18 + .82*var(--d))*var(--sq)*var(--gs,1)))}
 /* wake: widest and faintest, lags behind */
 .w{--a:1100px;--b:380px;--pp:var(--q);background:radial-gradient(ellipse var(--rad) at var(--at),rgba(var(--c),.17),rgba(var(--lo),.05) 60%,transparent)}
 /* halo: a lighter tint, so the glow has depth instead of one flat colour */
@@ -30,13 +30,18 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;pointer-ev
 .v .s{transform:translateY(calc(var(--p)*100vh)) scale(calc(.4 + .6*var(--d)))}.hz .s{transform:translateX(calc(var(--p)*100vw)) scale(calc(.4 + .6*var(--d)))}
 .r{--a:220px;--b:3px;background:linear-gradient(var(--dir),transparent,rgba(var(--hi),.95),transparent)}
 .v .r{--dir:to bottom;transform:translateY(calc(var(--p)*100vh)) scaleY(var(--st))}.hz .r{--dir:to right;transform:translateX(calc(var(--p)*100vw)) scaleX(var(--st))}
+/* shockwave: when the finger lands, a hairline runs out along the whole edge once, then fades */
+.v .x{top:0;margin-top:0;width:3px;height:100vh;background:linear-gradient(to bottom,transparent,rgba(var(--hi),.95) calc(var(--p0,.5)*100%),transparent);transform:scaleY(var(--sw,1));opacity:var(--xo,0)}
+.hz .x{left:0;margin-left:0;height:3px;width:100vw;background:linear-gradient(to right,transparent,rgba(var(--hi),.95) calc(var(--p0,.5)*100%),transparent);transform:scaleX(var(--sw,1));opacity:var(--xo,0)}
+.right .x{transform-origin:100% calc(var(--p0,.5)*100%)}.left .x{transform-origin:0 calc(var(--p0,.5)*100%)}
+.top .x{transform-origin:calc(var(--p0,.5)*100%) 0}.bottom .x{transform-origin:calc(var(--p0,.5)*100%) 100%}
 </style>
 </head>
 <body>
-<div class="e right v" id="right"><i class="w"></i><i class="h"></i><i class="c"></i><i class="r"></i><i class="s"></i></div>
-<div class="e left v" id="left"><i class="w"></i><i class="h"></i><i class="c"></i><i class="r"></i><i class="s"></i></div>
-<div class="e top hz" id="top"><i class="w"></i><i class="h"></i><i class="c"></i><i class="r"></i><i class="s"></i></div>
-<div class="e bottom hz" id="bottom"><i class="w"></i><i class="h"></i><i class="c"></i><i class="r"></i><i class="s"></i></div>
+<div class="e right v" id="right"><i class="w"></i><i class="h"></i><i class="c"></i><i class="r"></i><i class="s"></i><i class="x"></i></div>
+<div class="e left v" id="left"><i class="w"></i><i class="h"></i><i class="c"></i><i class="r"></i><i class="s"></i><i class="x"></i></div>
+<div class="e top hz" id="top"><i class="w"></i><i class="h"></i><i class="c"></i><i class="r"></i><i class="s"></i><i class="x"></i></div>
+<div class="e bottom hz" id="bottom"><i class="w"></i><i class="h"></i><i class="c"></i><i class="r"></i><i class="s"></i><i class="x"></i></div>
 <script src="glow.js"></script>
 </body>
 </html>

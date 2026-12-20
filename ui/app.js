@@ -12,7 +12,7 @@ const mockState = {
     enabled: true, haptic: "medium", quickMute: true, corners: { topLeft: "off", topRight: "mute", bottomLeft: "off", bottomRight: "off" }, mediaStrip: true, topStrip: true, reverseSwipe: false, tapToPlay: false, bottomSeek: true,
     sensitivity: 2, edgeWidth: 0.12, swapSides: false, activeArea: "anywhere", requireModifier: false,
     freezeCursor: true, fineControl: true, preciseSliding: false, appearance: "dark", backdrop: "ribbons", openAtLogin: true,
-    magicMouse: false, windowGestures: true, dockGestures: true, dragDividers: true, windowKeys: false, levelHud: true, edgeGlow: true, monitorBrightness: true, onboarded: true,
+    magicMouse: false, windowGestures: true, dockGestures: true, dragDividers: true, windowKeys: false, levelHud: true, edgeGlow: true, edgeGlowLevel: 0.5, monitorBrightness: true, onboarded: true,
   },
   levels: { volume: 0.62, brightness: 0.48, muted: false },
   trusted: true,

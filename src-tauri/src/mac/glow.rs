@@ -96,7 +96,7 @@ fn target(app: &AppHandle) -> *mut AnyObject {
 }
 
 /// `live` is the edge being slid ("left", "right", "top", "bottom") and the finger's place along it.
-pub fn update(app: &AppHandle, live: Option<(&'static str, f32)>) {
+pub fn update(app: &AppHandle, live: Option<(&'static str, f32)>, level: f32) {
     match live {
         Some((edge, y)) => {
             GEN.fetch_add(1, Ordering::Relaxed);
@@ -104,7 +104,7 @@ pub fn update(app: &AppHandle, live: Option<(&'static str, f32)>) {
                 let handle = app.clone();
                 let _ = app.run_on_main_thread(move || place(&handle));
             }
-            let _ = app.emit_to(GLOW, "vetro://glow", serde_json::json!({ "edge": edge, "y": y }));
+            let _ = app.emit_to(GLOW, "vetro://glow", serde_json::json!({ "edge": edge, "y": y, "g": level }));
         }
         None => {
             if !SHOWN.load(Ordering::Acquire) {
@@ -167,15 +167,15 @@ fn place(app: &AppHandle) {
 }
 
 /// A short sweep along all four edges, so the light can be seen without touching the trackpad.
-pub fn demo(app: &AppHandle) {
+pub fn demo(app: &AppHandle, level: f32) {
     let app = app.clone();
     std::thread::spawn(move || {
         for edge in ["right", "left", "top", "bottom"] {
             for i in 0..40 {
-                update(&app, Some((edge, 0.1 + 0.8 * (i as f32 / 39.0))));
+                update(&app, Some((edge, 0.1 + 0.8 * (i as f32 / 39.0))), level);
                 std::thread::sleep(Duration::from_millis(28));
             }
         }
-        update(&app, None);
+        update(&app, None, level);
     });
 }

@@ -10,6 +10,7 @@ const along = (e, y) => (e === "left" || e === "right" ? 1 - y : y);
 
 let edge = null, shown = null, want = 0.5;
 let p = 0.5, vp = 0, q = 0.5, d = 0, vd = 0, raf = 0, last = 0;
+let gl = 0.5, sw = 1, p0 = 0.5; // strength setting, shockwave progress and where it started
 
 function frame(now) {
   raf = 0;
@@ -27,14 +28,22 @@ function frame(now) {
   d += vd * dt;
   if (d < 0) { d = 0; vd = 0; }
   const speed = Math.min(1, Math.abs(vp) * 2.2);
+  // The strength setting scales how deep and how bright the light is.
+  const glare = 0.3 + 0.7 * gl;
+  if (sw < 1) sw = Math.min(1, sw + dt * 2.4);
+  const breath = 1 + 0.06 * Math.sin(now / 240); // a slow breath while held
   const s = els[e].style;
-  s.opacity = Math.min(1, d * 1.25).toFixed(3);
+  s.opacity = (Math.min(1, d * 1.25) * glare * Math.min(1, breath)).toFixed(3);
+  s.setProperty("--gs", (0.25 + 0.75 * gl).toFixed(3));
+  s.setProperty("--p0", p0.toFixed(4));
+  s.setProperty("--sw", sw.toFixed(3));
+  s.setProperty("--xo", ((1 - sw) ** 1.6 * 0.85 * glare).toFixed(3));
   s.setProperty("--p", p.toFixed(4));
   s.setProperty("--q", q.toFixed(4));
   s.setProperty("--d", d.toFixed(3));
   s.setProperty("--st", (1 + speed * 0.55).toFixed(3)); // stretches along the edge as it moves
   s.setProperty("--sq", (1 - speed * 0.12).toFixed(3)); // and flattens a touch
-  if (edge || d > 0.01 || Math.abs(vd) > 0.01) raf = requestAnimationFrame(frame);
+  if (edge || d > 0.01 || Math.abs(vd) > 0.01 || sw < 1) raf = requestAnimationFrame(frame);
   else {
     s.opacity = 0;
     shown = null;
@@ -42,12 +51,14 @@ function frame(now) {
 }
 
 function set(c) {
+  if (c && typeof c.g === "number") gl = Math.min(1, Math.max(0.1, c.g));
   if (c && els[c.edge]) {
     if (c.edge !== edge) {
       if (shown && shown !== c.edge) els[shown].style.opacity = 0;
       if (shown !== c.edge) { d = 0; vd = 0; }
-      p = q = along(c.edge, c.y);
+      p = q = p0 = along(c.edge, c.y);
       vp = 0;
+      sw = 0;
     }
     edge = shown = c.edge;
     want = along(c.edge, c.y);
@@ -60,5 +71,5 @@ window.__TAURI__?.event.listen("vetro://glow", (e) => set(e.payload));
 const demo = new URLSearchParams(location.search).get("demo");
 if (demo) {
   const t0 = performance.now();
-  setInterval(() => set({ edge: demo, y: 0.5 + 0.38 * Math.sin((performance.now() - t0) / 700) }), 33);
+  setInterval(() => set({ edge: demo, y: 0.5 + 0.38 * Math.sin((performance.now() - t0) / 700), g: +(new URLSearchParams(location.search).get("g") || 0.5) }), 33);
 }

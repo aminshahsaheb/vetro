@@ -35,7 +35,7 @@ body.muted #thumb{opacity:0}
 .enter .hud{animation:rise .32s cubic-bezier(.22,1,.36,1)}
 .enter .sweep{animation:sweep .7s .06s cubic-bezier(.4,0,.2,1)}
 .hit .ring{animation:ring .5s ease-out}
-.hit.volume .w1{animation:wave .34s ease-out}.hit.volume .w2{animation:wave .34s .07s ease-out backwards}
+.hit.volume .w1{animation:wave .34s ease-out,flow 1.3s .34s ease-in-out infinite}.hit.volume .w2{animation:wave .34s .07s ease-out backwards,flow 1.3s .5s ease-in-out infinite}.hit.volume .w3{animation:wave .34s .14s ease-out backwards,flow 1.3s .66s ease-in-out infinite}
 .w1,.w2,.w3,.k{opacity:.16;transition:opacity .16s}
 .a1 .w1,.a2 .w2,.a3 .w3,.a1 .k1,.a2 .k2,.a3 .k3{opacity:1}
 .sun{transform-origin:12px 12px;transform:rotate(calc(var(--v,0)*200deg)) scale(calc(.74 + var(--v,0)*.5));stroke-width:calc(1.2px + var(--v,0)*1.3px);transition:transform .18s ease-out}
@@ -71,6 +71,9 @@ body.back{--dir:-1}
 @keyframes cone{40%{transform:scaleX(.8)}}
 @keyframes wob{25%{transform:rotate(-9deg) scale(1.08)}60%{transform:rotate(6deg)}}
 @keyframes pop{35%{transform:scale(1.2)}}
+.brightness .sun,.monitor .sun{animation:shim 1.6s ease-in-out infinite}
+@keyframes flow{50%{filter:brightness(.55)}}
+@keyframes shim{50%{stroke-opacity:.5}}
 @media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>

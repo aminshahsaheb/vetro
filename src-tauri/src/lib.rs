@@ -66,9 +66,9 @@ impl Shared {
             // The same finger drives the soft light along the screen edge.
             #[cfg(target_os = "macos")]
             {
-                let live = {
+                let (live, level) = {
                     let s = self.settings.read();
-                    c.filter(|_| s.edge_glow).map(|(control, y)| {
+                    let live = c.filter(|_| s.edge_glow).map(|(control, y)| {
                         let edge = match (control, s.swap_sides) {
                             (Control::Brightness, false) | (Control::Volume, true) => "left",
                             (Control::Volume, false) | (Control::Brightness, true) => "right",
@@ -76,9 +76,10 @@ impl Shared {
                             (Control::Media, _) => "bottom",
                         };
                         (edge, y)
-                    })
+                    });
+                    (live, s.edge_glow_level)
                 };
-                mac::glow::update(app, live);
+                mac::glow::update(app, live, level);
             }
         }
     }
@@ -203,7 +204,7 @@ fn set_settings(app: AppHandle, shared: tauri::State<'_, Arc<Shared>>, patch: se
     }
     #[cfg(target_os = "macos")]
     if !before.edge_glow && next.edge_glow {
-        mac::glow::demo(&app);
+        mac::glow::demo(&app, next.edge_glow_level);
     }
     if before.appearance != next.appearance {
         apply_appearance(&app, next.appearance);
@@ -251,7 +252,7 @@ fn open_url(url: String) {
 #[tauri::command]
 fn set_panel_height(app: AppHandle, height: f64) {
     if let Some(w) = app.get_webview_window(PANEL) {
-        let _ = w.set_size(tauri::LogicalSize::new(320.0, height.clamp(200.0, 760.0)));
+        let _ = w.set_size(tauri::LogicalSize::new(320.0, height.clamp(200.0, 800.0)));
     }
 }
 

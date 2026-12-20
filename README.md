@@ -19,7 +19,7 @@ Slide one finger along an edge of the trackpad. Each edge lights up in its own c
 | Top | Keyboard light | Purple |
 | Bottom | Media | Pink |
 
-A soft **edge glow** follows your finger along the screen edge (blue right, gold left, purple top, rose bottom), and can be switched off in Settings.
+A soft **edge glow** follows your finger along the screen edge (blue right, gold left, purple top, rose bottom), and can be switched off in Settings. The **Glow** slider in the panel sets how strong and deep it is.
 
 Also: haptics, hot corners, adjustable sensitivity and edge width, and a glass on-screen HUD.
 

@@ -111,6 +111,9 @@ pub struct Settings {
     /// A soft light along the screen edge being slid, following the finger.
     #[serde(default = "on")]
     pub edge_glow: bool,
+    /// How strong and deep the edge glow is, from faint to full.
+    #[serde(default = "half")]
+    pub edge_glow_level: f32,
     /// Brightness for external monitors over DDC/CI (Apple silicon), on monitors that answer it.
     /// Saved under a new name: the old beta switch was off for everyone, and this default is on.
     #[serde(rename = "monitorBrightness")]
@@ -152,6 +155,7 @@ impl Default for Settings {
             precise_sliding: false,
             level_hud: true,
             edge_glow: true,
+            edge_glow_level: 0.5,
             // Only used on monitors that answer a DDC/CI read; others get the key.
             external_monitors: true,
             appearance: Appearance::Dark,
@@ -202,4 +206,8 @@ impl Settings {
 
 fn on() -> bool {
     true
+}
+
+fn half() -> f32 {
+    0.5
 }
