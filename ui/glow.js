@@ -10,6 +10,33 @@ const along = (e, y) => (e === "left" || e === "right" ? 1 - y : y);
 
 let edge = null, shown = null, want = 0.5;
 let p = 0.5, vp = 0, q = 0.5, d = 0, vd = 0, raf = 0, last = 0;
+const PAL = {
+  jewel: { right: "82,164,255|204,231,255|22,82,208", left: "238,193,100|255,243,212|172,114,36", top: "168,126,244|236,222,255|88,52,186", bottom: "238,108,144|255,220,229|158,32,86" },
+  neon: { right: "0,200,255|170,240,255|0,100,200", left: "255,230,0|255,250,170|190,140,0", top: "200,60,255|235,170,255|110,20,190", bottom: "255,40,110|255,170,200|180,0,70" },
+  sunset: { right: "255,120,80|255,200,170|200,60,30", left: "255,190,90|255,235,180|200,120,20", top: "255,90,150|255,190,215|190,30,100", bottom: "255,140,60|255,210,160|190,80,10" },
+  mono: { right: "235,240,255|255,255,255|140,150,185", left: "235,240,255|255,255,255|140,150,185", top: "235,240,255|255,255,255|140,150,185", bottom: "235,240,255|255,255,255|140,150,185" },
+};
+// The accent colour of macOS itself, lightened and darkened for the other two tones.
+function accent() {
+  const probe = document.body.appendChild(document.createElement("i"));
+  probe.style.background = "AccentColor";
+  const [r, g, b] = (getComputedStyle(probe).backgroundColor.match(/\d+/g) || [0, 122, 255]).map(Number);
+  probe.remove();
+  const mix = (t, k) => [r, g, b].map((v) => Math.round(v + (t - v) * k)).join(",");
+  const c = `${r},${g},${b}|${mix(255, 0.6)}|${mix(0, 0.45)}`;
+  return { right: c, left: c, top: c, bottom: c };
+}
+let pal = "jewel", flash = 0;
+function paint(name) {
+  pal = name;
+  const set = name === "accent" ? accent() : PAL[name] || PAL.jewel;
+  for (const e of EDGES) {
+    const [c, hi, lo] = set[e].split("|");
+    els[e].style.setProperty("--c", c);
+    els[e].style.setProperty("--hi", hi);
+    els[e].style.setProperty("--lo", lo);
+  }
+}
 let gl = 0.5, sw = 1, p0 = 0.5; // strength setting, shockwave progress and where it started
 
 function frame(now) {
@@ -31,9 +58,11 @@ function frame(now) {
   // The strength setting scales how deep and how bright the light is.
   const glare = 0.3 + 0.7 * gl;
   if (sw < 1) sw = Math.min(1, sw + dt * 2.4);
+  flash = Math.max(0, flash - dt * 3.4);
   const breath = 1 + 0.06 * Math.sin(now / 240); // a slow breath while held
   const s = els[e].style;
   s.opacity = (Math.min(1, d * 1.25) * glare * Math.min(1, breath)).toFixed(3);
+  s.filter = flash > 0.01 ? `brightness(${(1 + flash * 1.3).toFixed(2)}) saturate(${(1 - flash * 0.5).toFixed(2)})` : "";
   s.setProperty("--gs", (0.25 + 0.75 * gl).toFixed(3));
   s.setProperty("--p0", p0.toFixed(4));
   s.setProperty("--sw", sw.toFixed(3));
@@ -43,7 +72,7 @@ function frame(now) {
   s.setProperty("--d", d.toFixed(3));
   s.setProperty("--st", (1 + speed * 0.55).toFixed(3)); // stretches along the edge as it moves
   s.setProperty("--sq", (1 - speed * 0.12).toFixed(3)); // and flattens a touch
-  if (edge || d > 0.01 || Math.abs(vd) > 0.01 || sw < 1) raf = requestAnimationFrame(frame);
+  if (edge || d > 0.01 || Math.abs(vd) > 0.01 || sw < 1 || flash > 0.01) raf = requestAnimationFrame(frame);
   else {
     s.opacity = 0;
     shown = null;
@@ -51,6 +80,7 @@ function frame(now) {
 }
 
 function set(c) {
+  if (c && c.pal && c.pal !== pal) paint(c.pal);
   if (c && typeof c.g === "number") gl = Math.min(1, Math.max(0.1, c.g));
   if (c && els[c.edge]) {
     if (c.edge !== edge) {
@@ -67,9 +97,13 @@ function set(c) {
 }
 
 window.__TAURI__?.event.listen("vetro://glow", (e) => set(e.payload));
+window.__TAURI__?.event.listen("vetro://glow-bump", () => {
+  flash = 1;
+  if (!raf) raf = requestAnimationFrame(frame);
+});
 // Outside the app (previews): ?demo=right|left|top|bottom sweeps the light by itself.
 const demo = new URLSearchParams(location.search).get("demo");
 if (demo) {
   const t0 = performance.now();
-  setInterval(() => set({ edge: demo, y: 0.5 + 0.38 * Math.sin((performance.now() - t0) / 700), g: +(new URLSearchParams(location.search).get("g") || 0.5) }), 33);
+  setInterval(() => set({ edge: demo, y: 0.5 + 0.38 * Math.sin((performance.now() - t0) / 700), g: +(new URLSearchParams(location.search).get("g") || 0.5), pal: new URLSearchParams(location.search).get("pal") || "jewel" }), 33);
 }

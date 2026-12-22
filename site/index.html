@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vetro · Liquid Glass for your trackpad</title><meta name="description" content="Your MacBook trackpad edges as Liquid Glass controls for volume, brightness, keyboard light and media. Free and open source.">
+<style>
+:root{color-scheme:dark;--b:82,164,255;--g:238,193,100;--p:168,126,244;--r:238,108,144}
+*{box-sizing:border-box;margin:0}body{font:17px/1.55 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:#e9edff;background:#05070f;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 40% at 50% 0,#27377f,transparent),radial-gradient(40% 30% at 0 55%,rgba(var(--g),.22),transparent),radial-gradient(40% 30% at 100% 55%,rgba(var(--b),.28),transparent),radial-gradient(50% 25% at 50% 100%,rgba(var(--r),.25),transparent)}
+main{max-width:980px;margin:0 auto;padding:72px 24px 48px;text-align:center}
+.icon{width:132px;height:132px;filter:drop-shadow(0 24px 40px #000a)}h1{font-size:clamp(64px,12vw,120px);letter-spacing:-.05em;line-height:1;margin:6px 0 10px}
+.tag{font-size:clamp(20px,3.2vw,30px);color:#c9d4ff}.btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:34px 0 14px}
+a.btn{padding:15px 30px;border-radius:40px;font-weight:650;text-decoration:none;color:#fff;background:linear-gradient(rgba(255,255,255,.26),transparent 55%),#0a84ff;box-shadow:inset 0 1px 0 #fff6,0 10px 30px rgba(10,132,255,.45)}a.btn.o{background:#ffffff14;box-shadow:inset 0 0 0 1.5px #ffffff30}
+small{color:#8e9bc9}.cmd{position:relative;margin:30px auto 0;max-width:720px;text-align:left;padding:18px 74px 18px 20px;border-radius:18px;background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff1f;font:14px/1.5 ui-monospace,Menlo,monospace;word-break:break-all}
+.cmd button{position:absolute;right:12px;top:12px;border:0;border-radius:10px;padding:8px 14px;font:600 13px inherit;color:#fff;background:#ffffff22;cursor:pointer}
+video{display:block;margin:64px auto 0;width:min(100%,340px);border-radius:28px;box-shadow:0 40px 90px #000c,0 0 0 1px #ffffff22}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:72px}
+.card{padding:22px;border-radius:24px;text-align:left;background:linear-gradient(rgba(255,255,255,.09),rgba(255,255,255,.03));box-shadow:inset 0 1px 0 #fff3,inset 0 0 0 1px rgba(var(--c),.4),0 20px 50px -24px rgba(var(--c),.6)}
+.card i{display:block;width:12px;height:12px;border-radius:50%;background:rgb(var(--c));box-shadow:0 0 18px rgb(var(--c));margin-bottom:14px}.card b{display:block;font-size:19px}.card span{color:#aab5dd;font-size:15px}
+footer{margin-top:80px;color:#7684b5;font-size:14px}footer a{color:#a9b8ff}
+</style></head><body><div class="bg"></div><main>
+<img class="icon" src="https://raw.githubusercontent.com/aminshahsaheb/vetro/main/src-tauri/icons/128x128@2x.png" alt="">
+<h1>Vetro</h1><p class="tag">Your trackpad edges, as Liquid Glass.</p>
+<div class="btns"><a class="btn" href="https://github.com/aminshahsaheb/vetro/releases/latest">Download for Mac</a><a class="btn o" href="https://github.com/aminshahsaheb/vetro">View on GitHub</a></div>
+<small>Free · open source · macOS 13 or later · Apple silicon and Intel</small>
+<div class="cmd" id="c">curl -fsSL https://raw.githubusercontent.com/aminshahsaheb/vetro/main/install.sh | bash<button onclick="navigator.clipboard.writeText(c.firstChild.textContent);this.textContent='Copied'">Copy</button></div>
+<video src="vetro-reel.mp4" poster="cover.jpg" controls playsinline preload="none"></video>
+<div class="grid">
+<div class="card" style="--c:var(--b)"><i></i><b>Right edge</b><span>Volume, with a sapphire light that follows your finger.</span></div>
+<div class="card" style="--c:var(--g)"><i></i><b>Left edge</b><span>Brightness, in champagne gold.</span></div>
+<div class="card" style="--c:var(--p)"><i></i><b>Top edge</b><span>Keyboard light, in amethyst.</span></div>
+<div class="card" style="--c:var(--r)"><i></i><b>Bottom edge</b><span>Seek and media, in rose quartz.</span></div></div>
+<footer>Vetro is a personalised edition of <a href="https://github.com/MuhammadaliMS/brink">Brink</a> by @MuhammadaliMS, under GPL-3.0.</footer>
+</main></body></html>

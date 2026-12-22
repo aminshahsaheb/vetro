@@ -2,6 +2,7 @@ pub mod actions;
 pub mod betterdisplay;
 #[cfg(target_arch = "aarch64")]
 pub mod ddc;
+pub mod feel;
 pub mod ffi;
 pub mod glass;
 pub mod glow;

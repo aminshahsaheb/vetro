@@ -113,7 +113,10 @@ pub fn apply(shared: &Shared, effects: Vec<Effect>) {
                 // gets the key, and macOS's HUD.
                 use super::levels::Outcome;
                 match if level { super::levels::step(key, quarter, direct, monitors) } else { Outcome::Key } {
-                    Outcome::Shown(h) => shared.show_hud(h),
+                    Outcome::Shown(h) => {
+                        super::feel::detent(shared, &h);
+                        shared.show_hud(h)
+                    }
                     Outcome::Later => {} // BetterDisplay reports the level; the HUD shows then
                     Outcome::Key => {
                         // A monitor app may handle this key: show its OSD broadcast if one follows.

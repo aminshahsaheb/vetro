@@ -66,7 +66,7 @@ impl Shared {
             // The same finger drives the soft light along the screen edge.
             #[cfg(target_os = "macos")]
             {
-                let (live, level) = {
+                let (live, level, pal) = {
                     let s = self.settings.read();
                     let live = c.filter(|_| s.edge_glow).map(|(control, y)| {
                         let edge = match (control, s.swap_sides) {
@@ -77,9 +77,9 @@ impl Shared {
                         };
                         (edge, y)
                     });
-                    (live, s.edge_glow_level)
+                    (live, s.edge_glow_level, s.glow_palette.clone())
                 };
-                mac::glow::update(app, live, level);
+                mac::glow::update(app, live, level, &pal);
             }
         }
     }
@@ -203,8 +203,8 @@ fn set_settings(app: AppHandle, shared: tauri::State<'_, Arc<Shared>>, patch: se
         }
     }
     #[cfg(target_os = "macos")]
-    if !before.edge_glow && next.edge_glow {
-        mac::glow::demo(&app, next.edge_glow_level);
+    if next.edge_glow && (!before.edge_glow || before.glow_palette != next.glow_palette) {
+        mac::glow::demo(&app, next.edge_glow_level, next.glow_palette.clone());
     }
     if before.appearance != next.appearance {
         apply_appearance(&app, next.appearance);

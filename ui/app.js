@@ -12,11 +12,11 @@ const mockState = {
     enabled: true, haptic: "medium", quickMute: true, corners: { topLeft: "off", topRight: "mute", bottomLeft: "off", bottomRight: "off" }, mediaStrip: true, topStrip: true, reverseSwipe: false, tapToPlay: false, bottomSeek: true,
     sensitivity: 2, edgeWidth: 0.12, swapSides: false, activeArea: "anywhere", requireModifier: false,
     freezeCursor: true, fineControl: true, preciseSliding: false, appearance: "dark", backdrop: "ribbons", openAtLogin: true,
-    magicMouse: false, windowGestures: true, dockGestures: true, dragDividers: true, windowKeys: false, levelHud: true, edgeGlow: true, edgeGlowLevel: 0.5, monitorBrightness: true, onboarded: true,
+    magicMouse: false, windowGestures: true, dockGestures: true, dragDividers: true, windowKeys: false, levelHud: true, edgeGlow: true, edgeGlowLevel: 0.5, glowPalette: "jewel", lastSeenVersion: "1.7.0", monitorBrightness: true, onboarded: true,
   },
   levels: { volume: 0.62, brightness: 0.48, muted: false },
   trusted: true,
-  version: "1.1.0",
+  version: "1.8.0",
   update: null,
 };
 
@@ -189,7 +189,16 @@ function renderStatus() {
   $("#step-slide").classList.toggle("waiting", !state.trusted);
   $("#update-pill").hidden = !state.update;
   $("#version").textContent = `Version ${state.version}`;
+  // After an update, a one-time card says what is new. A fresh install doesn't get one.
+  const seen = state.settings.lastSeenVersion;
+  if (!state.settings.onboarded && seen !== state.version) patch({ lastSeenVersion: state.version });
+  $("#news-v").textContent = state.version;
+  $("#news").hidden = !state.settings.onboarded || seen === state.version;
 }
+$("#news-ok").addEventListener("click", () => {
+  $("#news").hidden = true;
+  patch({ lastSeenVersion: state.version });
+});
 
 function render() {
   renderMirror();
@@ -200,7 +209,7 @@ function render() {
 
 let lastHeight = 0;
 // The panel hangs from the menu bar; keep it on screen (the app caps it at 760pt).
-const PANEL_MAX = Math.min(760, (screen.availHeight || 800) - 40);
+const PANEL_MAX = Math.min(800, (screen.availHeight || 800) - 40);
 function fit() {
   const head = $("#view-settings .top");
   document.documentElement.style.setProperty("--scroll-max", `${PANEL_MAX - 24 - (head.offsetHeight || 42)}px`);
