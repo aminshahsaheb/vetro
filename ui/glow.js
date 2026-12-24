@@ -36,6 +36,27 @@ function paint(name) {
     els[e].style.setProperty("--hi", hi);
     els[e].style.setProperty("--lo", lo);
   }
+  tone();
+}
+const np = document.getElementById("np");
+let media = null, toned = false; // what is playing: { title, artist, app, color, at }
+const fresh = () => media && performance.now() - media.at < 30000;
+// The bottom light takes the cover's colour, and the capsule names what is playing.
+function tone() {
+  if (!fresh() || !media.color) return;
+  const rgb = media.color.split(",").map(Number);
+  const mix = (t, k) => rgb.map((v) => Math.round(v + (t - v) * k)).join(",");
+  els.bottom.style.setProperty("--c", media.color);
+  els.bottom.style.setProperty("--hi", mix(255, 0.6));
+  els.bottom.style.setProperty("--lo", mix(0, 0.45));
+  np.style.setProperty("--nc", media.color);
+  toned = true;
+}
+function playing(info) {
+  media = { ...info, at: performance.now() };
+  np.querySelector("b").textContent = [info.title, info.artist].filter(Boolean).join(" · ");
+  np.querySelector("span").textContent = info.app || "";
+  tone();
 }
 let gl = 0.5, sw = 1, p0 = 0.5; // strength setting, shockwave progress and where it started
 
@@ -59,6 +80,10 @@ function frame(now) {
   const glare = 0.3 + 0.7 * gl;
   if (sw < 1) sw = Math.min(1, sw + dt * 2.4);
   flash = Math.max(0, flash - dt * 3.4);
+  if (toned && !fresh()) {
+    toned = false; // an old cover's colour does not linger
+    paint(pal);
+  }
   const breath = 1 + 0.06 * Math.sin(now / 240); // a slow breath while held
   const s = els[e].style;
   s.opacity = (Math.min(1, d * 1.25) * glare * Math.min(1, breath)).toFixed(3);
@@ -72,9 +97,11 @@ function frame(now) {
   s.setProperty("--d", d.toFixed(3));
   s.setProperty("--st", (1 + speed * 0.55).toFixed(3)); // stretches along the edge as it moves
   s.setProperty("--sq", (1 - speed * 0.12).toFixed(3)); // and flattens a touch
+  np.style.opacity = e === "bottom" && fresh() && media.title ? Math.min(1, d).toFixed(3) : 0;
   if (edge || d > 0.01 || Math.abs(vd) > 0.01 || sw < 1 || flash > 0.01) raf = requestAnimationFrame(frame);
   else {
     s.opacity = 0;
+    np.style.opacity = 0;
     shown = null;
   }
 }
@@ -97,6 +124,10 @@ function set(c) {
 }
 
 window.__TAURI__?.event.listen("vetro://glow", (e) => set(e.payload));
+window.__TAURI__?.event.listen("vetro://media", (e) => {
+  playing(e.payload);
+  if (!raf) raf = requestAnimationFrame(frame);
+});
 window.__TAURI__?.event.listen("vetro://glow-bump", () => {
   flash = 1;
   if (!raf) raf = requestAnimationFrame(frame);
@@ -104,6 +135,7 @@ window.__TAURI__?.event.listen("vetro://glow-bump", () => {
 // Outside the app (previews): ?demo=right|left|top|bottom sweeps the light by itself.
 const demo = new URLSearchParams(location.search).get("demo");
 if (demo) {
+  if (new URLSearchParams(location.search).get("np")) playing({ title: "Midnight City", artist: "M83", app: "Google Chrome", color: "120,200,255" });
   const t0 = performance.now();
   setInterval(() => set({ edge: demo, y: 0.5 + 0.38 * Math.sin((performance.now() - t0) / 700), g: +(new URLSearchParams(location.search).get("g") || 0.5), pal: new URLSearchParams(location.search).get("pal") || "jewel" }), 33);
 }

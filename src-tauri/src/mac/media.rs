@@ -20,7 +20,7 @@ use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::sync::mpsc::{channel, RecvTimeoutError, Sender};
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
-use tauri::AppHandle;
+use tauri::{AppHandle, Emitter, Manager};
 
 extern "C" {
     fn dlopen(path: *const std::ffi::c_char, mode: i32) -> *mut c_void;
@@ -117,7 +117,7 @@ fn set_position(secs: f64) {
 
 /// What's playing: (seconds in, length in seconds). None when nothing is, or it can't be read.
 pub fn now_playing() -> Option<(f64, f64)> {
-    let v = ask()?;
+    let v = ask(b"get\n")?;
     let duration = v.get("duration")?.as_f64()?;
     let elapsed = v.get("elapsed")?.as_f64()?;
     (duration > 0.0).then_some((elapsed.clamp(0.0, duration), duration))
@@ -125,7 +125,7 @@ pub fn now_playing() -> Option<(f64, f64)> {
 
 /// Whether any app is in Now Playing, playing or paused. None when that can't be read.
 fn anything_open() -> Option<bool> {
-    let v = ask()?;
+    let v = ask(b"get\n")?;
     if v.get("unknown").is_some() {
         return None;
     }
@@ -145,8 +145,8 @@ pub fn when_something_is_open(send: impl FnOnce() + Send + 'static) {
     });
 }
 
-/// One "get" to the helper, as JSON.
-fn ask() -> Option<serde_json::Value> {
+/// One command to the helper, answered with a line of JSON.
+fn ask(command: &[u8]) -> Option<serde_json::Value> {
     let mut guard = HELPER.lock();
     for _ in 0..2 {
         if guard.is_none() {
@@ -155,7 +155,7 @@ fn ask() -> Option<serde_json::Value> {
         let h = guard.as_mut()?;
         let mut line = String::new();
         let ok =
-            h.stdin.write_all(b"get\n").and_then(|_| h.stdin.flush()).is_ok() && h.out.read_line(&mut line).map(|n| n > 0).unwrap_or(false);
+            h.stdin.write_all(command).and_then(|_| h.stdin.flush()).is_ok() && h.out.read_line(&mut line).map(|n| n > 0).unwrap_or(false);
         if !ok {
             // The helper died (or never ran): start a fresh one and ask once more.
             *guard = None;
@@ -167,6 +167,21 @@ fn ask() -> Option<serde_json::Value> {
 }
 
 // ---------- scrubbing ----------
+
+/// Tells the edge glow what's playing: a title capsule and the cover's colour. Asked on a thread
+/// of its own, so the slide never waits for it.
+fn announce(app: AppHandle) {
+    std::thread::spawn(move || {
+        if !app.state::<std::sync::Arc<crate::Shared>>().settings.read().now_playing {
+            return;
+        }
+        if let Some(info) = ask(b"meta\n") {
+            if info.get("title").is_some() || info.get("color").is_some() {
+                let _ = app.emit_to(super::glow::GLOW, "vetro://media", info);
+            }
+        }
+    });
+}
 
 enum Msg {
     Start,
@@ -187,6 +202,11 @@ fn worker() -> &'static Mutex<Sender<Msg>> {
                     match rx.recv_timeout(Duration::from_millis(60)) {
                         Ok(Msg::Start) => scrub = None,
                         Ok(Msg::Drag { delta, fine, hud }) => {
+                            if scrub.is_none() {
+                                if let Some(app) = APP.get() {
+                                    announce(app.clone());
+                                }
+                            }
                             let s = scrub.get_or_insert_with(Scrub::begin);
                             s.drag(delta, fine);
                             // Catch up on what queued while reading: only the sum matters.

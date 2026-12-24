@@ -114,6 +114,9 @@ pub struct Settings {
     /// How strong and deep the edge glow is, from faint to full.
     #[serde(default = "half")]
     pub edge_glow_level: f32,
+    /// Show the title and app of what's playing while seeking, and light the edge in its colour.
+    #[serde(default = "on")]
+    pub now_playing: bool,
     /// Colours of the edge glow: jewel, neon, mono, sunset or accent.
     #[serde(default = "jewel")]
     pub glow_palette: String,
@@ -162,6 +165,7 @@ impl Default for Settings {
             level_hud: true,
             edge_glow: true,
             edge_glow_level: 0.5,
+            now_playing: true,
             glow_palette: jewel(),
             last_seen_version: String::new(),
             // Only used on monitors that answer a DDC/CI read; others get the key.

@@ -39,6 +39,8 @@ fn build_now_playing_helper() {
             "-mmacosx-version-min=13.0",
             "-framework",
             "Foundation",
+            "-framework",
+            "AppKit",
             src,
             "-o",
             out,

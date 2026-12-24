@@ -23,6 +23,8 @@ A soft **edge glow** follows your finger along the screen edge (blue right, gold
 
 Edges feel like a control with stops: a firm click at the middle and both ends, and a thud and a flash of light when you push on past an end. Glow colours (Jewel, Neon, Sunset, Mono or your macOS Accent) are in Settings, and a slim card says what is new after each update.
 
+While you seek, a small glass capsule shows **what is playing and in which app** (for example Google Chrome), and the bottom light takes the colour of the artwork. It can be switched off in Settings.
+
 Also: haptics, hot corners, adjustable sensitivity and edge width, and a glass on-screen HUD.
 
 <p align="center"><img src="docs/edges.png" width="420" alt="All four edges lit"></p>
