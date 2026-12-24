@@ -27,7 +27,7 @@ curl -fsSL https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/install.sh 
 \`\`\`
 Then allow Vetro in System Settings → Privacy & Security → Accessibility.
 
-A universal build for Apple silicon and Intel, macOS 13 or later. Ad-hoc signed, not notarised by Apple.
+A universal build for Apple silicon and Intel, macOS 13 or later. Signed with Vetro's own certificate, not notarised by Apple, so macOS asks you once to allow it.
 Original idea and app: [Brink](https://github.com/MuhammadaliMS/brink) by @MuhammadaliMS (GPL-3.0).
 NOTES
 gh release view "v$version" >/dev/null 2>&1 ||

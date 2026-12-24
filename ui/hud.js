@@ -14,7 +14,7 @@ const ICONS = {
   scrub: svg('<path class="f c1" d="M8.6 6.8v10.4L17.6 12z"/>'),
 };
 const SPAN = 146; // the fill's travel inside the track
-let shown = "", last = -1e9, lastHit = -1e9;
+let shown = "", last = -1e9, lastHit = -1e9, idle = 0;
 
 // Seconds as the HUD shows them: "+15 s", "−1:30".
 function jump(t) {
@@ -38,6 +38,9 @@ function paint(key, classes, level, text) {
     shown = key;
   }
   const body = document.body, now = performance.now();
+  clearTimeout(idle);
+  // The window fades out 1.3 s after the last step; then nothing should keep animating.
+  idle = setTimeout(() => body.classList.remove("hit", "enter"), 1900);
   const fresh = now - last > 1400; // the window has faded out since the last step
   last = now;
   body.style.setProperty("--v", level.toFixed(3));

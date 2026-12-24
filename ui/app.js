@@ -16,7 +16,7 @@ const mockState = {
   },
   levels: { volume: 0.62, brightness: 0.48, muted: false },
   trusted: true,
-  version: "1.8.0",
+  version: "1.8.1",
   update: null,
 };
 
@@ -418,10 +418,14 @@ function syncGlass() {
   });
 }
 
+let patchSeq = 0;
 async function patch(p) {
   Object.assign(state.settings, p);
   render();
-  state.settings = await api.invoke("set_settings", { patch: p });
+  const mine = ++patchSeq;
+  const saved = await api.invoke("set_settings", { patch: p });
+  if (mine !== patchSeq) return; // a newer change is on screen; its reply settles everything
+  state.settings = saved;
   render();
 }
 

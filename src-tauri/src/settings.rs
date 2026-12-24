@@ -200,12 +200,19 @@ impl Settings {
         if let Some(dir) = p.parent() {
             let _ = std::fs::create_dir_all(dir);
         }
-        if let Ok(json) = serde_json::to_vec_pretty(self) {
-            let _ = std::fs::write(p, json);
+        let Ok(json) = serde_json::to_vec_pretty(self) else { return };
+        // Write beside the file, then rename over it, so a crash never leaves half a file.
+        let tmp = p.with_extension("json.tmp");
+        if let Err(e) = std::fs::write(&tmp, json).and_then(|_| std::fs::rename(&tmp, &p)) {
+            log::warn!("vetro: could not save settings: {e}");
         }
     }
 
     pub fn clamped(mut self) -> Self {
+        self.edge_glow_level = self.edge_glow_level.clamp(0.1, 1.0);
+        if !["jewel", "neon", "sunset", "mono", "accent"].contains(&self.glow_palette.as_str()) {
+            self.glow_palette = jewel();
+        }
         self.sensitivity = self.sensitivity.clamp(0.5, 3.0);
         self.edge_width = self.edge_width.clamp(0.03, 0.15);
         self
