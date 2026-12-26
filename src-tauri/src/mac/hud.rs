@@ -13,8 +13,8 @@ use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter, Manager};
 
 pub const HUD: &str = "hud";
-const W: f64 = 264.0;
-const H: f64 = 54.0;
+const W: f64 = 320.0;
+const H: f64 = 72.0;
 /// How long it stays after the last change.
 const LINGER_MS: u64 = 1300;
 
@@ -112,7 +112,10 @@ fn place(app: &AppHandle) {
             *LAST.lock() = at;
             log::info!("vetro: hud on screen at ({:.0}, {:.0}) {:.0}x{:.0} of {n}", v.origin.x, v.origin.y, v.size.width, v.size.height);
         }
-        let r = NSRect::new(NSPoint::new((v.origin.x + (v.size.width - W) / 2.0).round(), v.origin.y + 44.0), NSSize::new(W, H));
+        // Low on the screen, or just under the menu bar like the Dynamic Island.
+        let top = app.state::<std::sync::Arc<crate::Shared>>().settings.read().hud_position == "top";
+        let y = if top { v.origin.y + v.size.height - H - 8.0 } else { v.origin.y + 44.0 };
+        let r = NSRect::new(NSPoint::new((v.origin.x + (v.size.width - W) / 2.0).round(), y.round()), NSSize::new(W, H));
         let _: () = msg_send![w, setFrame: r, display: false];
         let _: () = msg_send![w, setAlphaValue: 1.0f64];
         let _: () = msg_send![w, orderFrontRegardless];

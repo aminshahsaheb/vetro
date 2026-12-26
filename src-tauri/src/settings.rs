@@ -117,6 +117,12 @@ pub struct Settings {
     /// Show the title and app of what's playing while seeking, and light the edge in its colour.
     #[serde(default = "on")]
     pub now_playing: bool,
+    /// Where the level HUD appears: "bottom" or "top".
+    #[serde(default = "bottom")]
+    pub hud_position: String,
+    /// The language of the panel and HUD: "en" or "fa".
+    #[serde(default = "english")]
+    pub language: String,
     /// Colours of the edge glow: jewel, neon, mono, sunset or accent.
     #[serde(default = "jewel")]
     pub glow_palette: String,
@@ -166,6 +172,8 @@ impl Default for Settings {
             edge_glow: true,
             edge_glow_level: 0.5,
             now_playing: true,
+            hud_position: bottom(),
+            language: english(),
             glow_palette: jewel(),
             last_seen_version: String::new(),
             // Only used on monitors that answer a DDC/CI read; others get the key.
@@ -213,6 +221,12 @@ impl Settings {
     }
 
     pub fn clamped(mut self) -> Self {
+        if self.hud_position != "top" {
+            self.hud_position = bottom();
+        }
+        if self.language != "fa" {
+            self.language = english();
+        }
         self.edge_glow_level = self.edge_glow_level.clamp(0.1, 1.0);
         if !["jewel", "neon", "sunset", "mono", "accent"].contains(&self.glow_palette.as_str()) {
             self.glow_palette = jewel();
@@ -233,4 +247,12 @@ fn half() -> f32 {
 
 fn jewel() -> String {
     "jewel".into()
+}
+
+fn bottom() -> String {
+    "bottom".into()
+}
+
+fn english() -> String {
+    "en".into()
 }

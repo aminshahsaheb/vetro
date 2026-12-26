@@ -25,6 +25,8 @@ Edges feel like a control with stops: a firm click at the middle and both ends, 
 
 While you seek, a small glass capsule shows **what is playing and in which app** (for example Google Chrome), and the bottom light takes the colour of the artwork. It can be switched off in Settings.
 
+**Vetro 2:** the HUD is a glass capsule that fills with liquid and sloshes with the speed of your slide, can sit at the top like the Dynamic Island, and the app speaks Persian (Settings → Language).
+
 Also: haptics, hot corners, adjustable sensitivity and edge width, and a glass on-screen HUD.
 
 <p align="center"><img src="docs/edges.png" width="420" alt="All four edges lit"></p>

@@ -12,11 +12,11 @@ const mockState = {
     enabled: true, haptic: "medium", quickMute: true, corners: { topLeft: "off", topRight: "mute", bottomLeft: "off", bottomRight: "off" }, mediaStrip: true, topStrip: true, reverseSwipe: false, tapToPlay: false, bottomSeek: true,
     sensitivity: 2, edgeWidth: 0.12, swapSides: false, activeArea: "anywhere", requireModifier: false,
     freezeCursor: true, fineControl: true, preciseSliding: false, appearance: "dark", backdrop: "ribbons", openAtLogin: true,
-    magicMouse: false, windowGestures: true, dockGestures: true, dragDividers: true, windowKeys: false, levelHud: true, edgeGlow: true, nowPlaying: true, edgeGlowLevel: 0.5, glowPalette: "jewel", lastSeenVersion: "1.7.0", monitorBrightness: true, onboarded: true,
+    magicMouse: false, windowGestures: true, dockGestures: true, dragDividers: true, windowKeys: false, levelHud: true, edgeGlow: true, language: "en", hudPosition: "bottom", nowPlaying: true, edgeGlowLevel: 0.5, glowPalette: "jewel", lastSeenVersion: "1.7.0", monitorBrightness: true, onboarded: true,
   },
   levels: { volume: 0.62, brightness: 0.48, muted: false },
   trusted: true,
-  version: "1.9.0",
+  version: "2.0.0",
   update: null,
 };
 
@@ -188,6 +188,7 @@ function renderStatus() {
   $("#step-access").classList.toggle("done", state.trusted);
   $("#step-slide").classList.toggle("waiting", !state.trusted);
   $("#update-pill").hidden = !state.update;
+  document.documentElement.lang = state.settings.language || "en";
   $("#version").textContent = `Version ${state.version}`;
   // After an update, a one-time card says what is new. A fresh install doesn't get one.
   const seen = state.settings.lastSeenVersion;

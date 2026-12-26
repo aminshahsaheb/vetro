@@ -1,4 +1,5 @@
-// Vetro's level HUD. Vetro sends { kind, level 0..1, muted, secs } on every step.
+// Vetro's level HUD: a glass capsule that fills with liquid, sloshing with the speed of the
+// slide. Vetro sends { kind, level 0..1, muted, secs } on every step.
 const $ = (s) => document.querySelector(s);
 
 const SPEAKER = '<path class="f" d="M4.3 9.7h3L12 5.7v12.6l-4.7-4H4.3z"/>';
@@ -13,8 +14,6 @@ const ICONS = {
   forward: svg('<path class="f c2" d="M12.8 7.4v9.2l5.5-4.6z"/><path class="f c1" d="M5.4 7.4v9.2L10.9 12z"/>'),
   scrub: svg('<path class="f c1" d="M8.6 6.8v10.4L17.6 12z"/>'),
 };
-const SPAN = 146; // the fill's travel inside the track
-let shown = "", last = -1e9, lastHit = -1e9, idle = 0;
 
 // Seconds as the HUD shows them: "+15 s", "−1:30".
 function jump(t) {
@@ -30,9 +29,87 @@ function clock(t) {
   return h ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
 }
 
-// Shows one state. A new appearance plays the entrance; the action's own motion replays at most
-// every 260 ms, so a continuous slide stays calm and costs nothing.
-function paint(key, classes, level, text) {
+const LABELS = {
+  en: { volume: "Volume", muted: "Sound", brightness: "Brightness", monitor: "Display", keyboard: "Keys", back: "Rewind", forward: "Forward", scrub: "Seek" },
+  fa: { volume: "صدا", muted: "صدا", brightness: "روشنایی", monitor: "نمایشگر", keyboard: "نور کیبورد", back: "عقب", forward: "جلو", scrub: "پخش" },
+};
+let lang = "en";
+const readLang = () =>
+  window.__TAURI__?.core.invoke("get_state").then((s) => (lang = s.settings.language || "en")).catch(() => {});
+readLang();
+
+const W = 320, H = 72, cv = $("#liq"), c = cv.getContext("2d");
+const dpr = window.devicePixelRatio || 1;
+cv.width = W * dpr;
+cv.height = H * dpr;
+c.scale(dpr, dpr);
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const bubbles = Array.from({ length: 11 }, () => ({ x: Math.random(), y: Math.random(), r: 0.7 + Math.random() * 1.8, s: 0.4 + Math.random() }));
+let target = 0, level = 0, vel = 0, slosh = 0, phase = 0, raf = 0, until = 0;
+let tones = ["204,231,255", "82,164,255", "22,82,208"];
+
+// The liquid's surface: two waves of different length, so it never looks mechanical.
+const surface = (y, off, amp) => level * W + Math.sin(y / 11 + phase + off) * amp + Math.sin(y / 5.5 - phase * 1.7 + off) * amp * 0.4;
+
+function liquid(off, extra, alpha, amp) {
+  const [hi, mid, deep] = tones, g = c.createLinearGradient(0, 0, Math.max(level * W, 1), 0);
+  g.addColorStop(0, `rgba(${deep},${alpha})`);
+  g.addColorStop(0.65, `rgba(${mid},${alpha * 0.9})`);
+  g.addColorStop(1, `rgba(${hi},${alpha})`);
+  c.fillStyle = g;
+  c.beginPath();
+  c.moveTo(0, 0);
+  for (let y = 0; y <= H; y += 3) c.lineTo(surface(y, off, amp) + extra, y);
+  c.lineTo(0, H);
+  c.closePath();
+  c.fill();
+}
+
+function draw() {
+  raf = 0;
+  vel = vel * 0.8 + (target - level) * 0.14;
+  level = still ? target : level + vel;
+  slosh = Math.max(slosh * 0.94, Math.min(1, Math.abs(vel) * 14));
+  phase += 0.11 + slosh * 0.12;
+  c.clearRect(0, 0, W, H);
+  if (level > 0.004) {
+    const amp = still ? 0 : 1.6 + slosh * 10;
+    liquid(2.1, 7, 0.36, amp); // the far side of the liquid
+    liquid(0, 0, 0.88, amp);
+    c.beginPath(); // light caught on the surface
+    for (let y = 0; y <= H; y += 3) c[y ? "lineTo" : "moveTo"](surface(y, 0, amp), y);
+    c.strokeStyle = "rgba(255,255,255,.85)";
+    c.lineWidth = 1.6;
+    c.shadowColor = `rgb(${tones[0]})`;
+    c.shadowBlur = 12;
+    c.stroke();
+    c.shadowBlur = 0;
+    const shine = c.createLinearGradient(0, 4, 0, H * 0.4);
+    shine.addColorStop(0, "rgba(255,255,255,.4)");
+    shine.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = shine;
+    c.beginPath();
+    c.roundRect(20, 4, Math.max(0, level * W - 34), H * 0.3, H * 0.15);
+    c.fill();
+    for (const b of bubbles) {
+      b.y -= b.s * 0.006 * (1 + slosh * 4);
+      if (b.y < 0.08) { b.y = 0.95; b.x = Math.random(); }
+      const x = b.x * (level * W - 12);
+      if (x < 6) continue;
+      c.beginPath();
+      c.arc(x, b.y * H, b.r, 0, 7);
+      c.fillStyle = "rgba(255,255,255,.42)";
+      c.fill();
+    }
+  }
+  if (performance.now() < until) raf = requestAnimationFrame(draw);
+}
+
+let shown = "", last = -1e9, lastHit = -1e9, idle = 0;
+
+// Shows one state. A new appearance pours the liquid in; the icon's own motion replays at most
+// every 260 ms, so a continuous slide stays calm.
+function paint(key, classes, value, text) {
   if (key !== shown) {
     $("#icon").innerHTML = ICONS[key] || ICONS.volume;
     shown = key;
@@ -41,21 +118,31 @@ function paint(key, classes, level, text) {
   clearTimeout(idle);
   // The window fades out 1.3 s after the last step; then nothing should keep animating.
   idle = setTimeout(() => body.classList.remove("hit", "enter"), 1900);
-  const fresh = now - last > 1400; // the window has faded out since the last step
+  const fresh = now - last > 1400;
   last = now;
-  body.style.setProperty("--v", level.toFixed(3));
-  $("#thumb").style.width = `${Math.round(level * SPAN)}px`;
+  body.style.setProperty("--v", value.toFixed(3));
+  $("#label").textContent = LABELS[lang]?.[key] ?? "";
   $("#pct").textContent = text;
-  $("#pct").style.fontSize = text.length > 5 ? "11px" : "";
+  $("#pct").style.fontSize = text.length > 5 ? "17px" : "";
   if (fresh || now - lastHit > 260) {
     body.className = classes;
-    void body.offsetWidth; // restart the CSS animations
+    void body.offsetWidth;
     body.className = `${classes} hit${fresh ? " enter" : ""}`;
     lastHit = now;
   } else {
-    const keep = ["hit", "enter"].filter((c) => body.classList.contains(c));
+    const keep = ["hit", "enter"].filter((k) => body.classList.contains(k));
     body.className = [classes, ...keep].join(" ");
   }
+  const style = getComputedStyle(body);
+  tones = ["--hi", "--mid", "--deep"].map((v) => style.getPropertyValue(v).trim());
+  if (fresh) {
+    readLang();
+    level = value * 0.5;
+    vel = 0;
+  }
+  target = value;
+  until = now + 1900;
+  if (!raf) raf = requestAnimationFrame(draw);
 }
 
 function render(h) {

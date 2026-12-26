@@ -153,6 +153,7 @@
         <div class="item wide"><div class="txt"><b>Glow colours</b><span>The light along the screen edge</span></div>
           <div class="seg" data-key="glowPalette"><button data-value="jewel">Jewel</button><button data-value="neon">Neon</button><button data-value="sunset">Sunset</button><button data-value="mono">Mono</button><button data-value="accent">Accent</button></div></div>
         <label class="item"><div class="txt"><b>Show the percentage</b><span>Vetro's glass HUD instead of macOS's</span></div><input type="checkbox" class="switch" data-key="levelHud" /></label>
+        <div class="item"><div class="txt"><b>HUD position</b><span>Bottom, or up top like Dynamic Island</span></div><div class="seg" data-key="hudPosition"><button data-value="bottom">Bottom</button><button data-value="top">Top</button></div></div>
         <label class="item"><div class="txt"><b>Monitor brightness</b><span>Sets an external monitor's brightness directly (DDC/CI) when the pointer is on it</span></div><input type="checkbox" class="switch" data-key="monitorBrightness" /></label>
       </div>
 
@@ -189,6 +190,7 @@
         <label class="item"><div class="txt"><b>Magic Mouse</b><span>Slide along the mouse's sides</span></div><input type="checkbox" class="switch" data-key="magicMouse" /></label>
         <div class="item"><div class="txt"><b>Glass backdrop</b><span>What the glass bends</span></div>
           <div class="seg" data-key="backdrop"><button data-value="ribbons">Ribbons</button><button data-value="wallpaper">Wallpaper</button></div></div>
+        <div class="item"><div class="txt"><b>Language</b></div><div class="seg" data-key="language"><button data-value="en">English</button><button data-value="fa">فارسی</button></div></div>
         <div class="item"><div class="txt"><b>Appearance</b></div>
           <div class="seg" data-key="appearance"><button data-value="light">Light</button><button data-value="dark">Dark</button></div></div>
         <label class="item"><div class="txt"><b>Open at login</b></div><input type="checkbox" class="switch" data-key="openAtLogin" /></label>
@@ -206,6 +208,7 @@
     <div class="toast" id="toast" hidden></div>
     <i class="rim" aria-hidden="true"></i>
   </liquid-glass>
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

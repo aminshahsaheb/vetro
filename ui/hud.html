@@ -75,12 +75,23 @@ body.back{--dir:-1}
 @keyframes flow{50%{filter:brightness(.55)}}
 @keyframes shim{50%{stroke-opacity:.5}}
 @media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+/* Vetro 2: a larger capsule that fills with liquid. */
+.hud{width:320px;height:72px;border-radius:36px}
+#liq{position:absolute;left:0;top:0;width:320px;height:72px}
+.hud::after{height:26px}
+.bead{left:13px;top:13px;width:46px;height:46px;z-index:1}
+#icon svg{width:24px;height:24px}
+#label{position:absolute;left:71px;top:0;height:72px;display:flex;align-items:center;z-index:1;font-size:13px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+#pct{left:auto;right:22px;top:0;height:72px;z-index:1;font-size:24px;font-weight:650;letter-spacing:-.5px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.limit .hud{animation:squish .36s ease-out}
+@keyframes squish{35%{transform:scale(1.045,.9)}}
 </style>
 </head>
 <body>
   <div class="hud">
+    <canvas id="liq"></canvas>
     <span class="bead"><i class="ring"></i><span id="icon"></span></span>
-    <span class="track"><span id="thumb"></span></span>
+    <span id="label"></span>
     <span id="pct">50%</span>
     <span class="sweep"></span>
   </div>
