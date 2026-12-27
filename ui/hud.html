@@ -85,6 +85,9 @@ body.back{--dir:-1}
 #pct{left:auto;right:22px;top:0;height:72px;z-index:1;font-size:24px;font-weight:650;letter-spacing:-.5px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7)}
 .limit .hud{animation:squish .36s ease-out}
 @keyframes squish{35%{transform:scale(1.045,.9)}}
+/* A new pill pours out of its icon like a drop stretching into glass. */
+.enter .hud{animation:droplet .52s cubic-bezier(.2,.9,.25,1)}
+@keyframes droplet{0%{clip-path:inset(0 248px 0 0 round 36px);opacity:0;transform:translateY(8px) scale(.82)}28%{clip-path:inset(0 248px 0 0 round 36px);opacity:1;transform:none}100%{clip-path:inset(0 0 0 0 round 36px)}}
 </style>
 </head>
 <body>
@@ -95,6 +98,7 @@ body.back{--dir:-1}
     <span id="pct">50%</span>
     <span class="sweep"></span>
   </div>
+  <script src="palettes.js"></script>
   <script src="hud.js"></script>
 </body>
 </html>

@@ -33,9 +33,13 @@ const LABELS = {
   en: { volume: "Volume", muted: "Sound", brightness: "Brightness", monitor: "Display", keyboard: "Keys", back: "Rewind", forward: "Forward", scrub: "Seek" },
   fa: { volume: "صدا", muted: "صدا", brightness: "روشنایی", monitor: "نمایشگر", keyboard: "نور کیبورد", back: "عقب", forward: "جلو", scrub: "پخش" },
 };
-let lang = "en";
+let lang = "en", palName = "jewel", sparks = [];
+const EDGE_OF = { volume: "right", brightness: "left", monitor: "left", keyboard: "top", back: "bottom", forward: "bottom", scrub: "bottom" };
 const readLang = () =>
-  window.__TAURI__?.core.invoke("get_state").then((s) => (lang = s.settings.language || "en")).catch(() => {});
+  window.__TAURI__?.core.invoke("get_state").then((s) => {
+    lang = s.settings.language || "en";
+    palName = s.settings.glowPalette || "jewel";
+  }).catch(() => {});
 readLang();
 
 const W = 320, H = 72, cv = $("#liq"), c = cv.getContext("2d");
@@ -76,6 +80,29 @@ function draw() {
     const amp = still ? 0 : 1.6 + slosh * 10;
     liquid(2.1, 7, 0.36, amp); // the far side of the liquid
     liquid(0, 0, 0.88, amp);
+    c.save(); // caustics drifting inside the liquid
+    c.beginPath();
+    c.rect(0, 0, Math.max(0, level * W - 6), H);
+    c.clip();
+    c.globalCompositeOperation = "lighter";
+    c.lineWidth = 6;
+    for (let k = 0; k < 3; k++) {
+      c.beginPath();
+      for (let x = 0; x <= level * W; x += 7) {
+        const y = H * (0.34 + 0.2 * k) + Math.sin(x / 23 + phase * (1 + k * 0.3) + k * 2) * 7 + Math.sin(x / 11 - phase * 1.4) * 3;
+        c[x ? "lineTo" : "moveTo"](x, y);
+      }
+      c.strokeStyle = "rgba(255,255,255,.065)";
+      c.stroke();
+    }
+    c.restore();
+    for (const [dx, col] of [[2.4, "rgba(255,110,170,.55)"], [-2.4, "rgba(100,210,255,.55)"]]) {
+      c.beginPath(); // the surface splits light into its colours
+      for (let y = 0; y <= H; y += 3) c[y ? "lineTo" : "moveTo"](surface(y, 0, amp) + dx, y);
+      c.strokeStyle = col;
+      c.lineWidth = 1.4;
+      c.stroke();
+    }
     c.beginPath(); // light caught on the surface
     for (let y = 0; y <= H; y += 3) c[y ? "lineTo" : "moveTo"](surface(y, 0, amp), y);
     c.strokeStyle = "rgba(255,255,255,.85)";
@@ -101,6 +128,16 @@ function draw() {
       c.fillStyle = "rgba(255,255,255,.42)";
       c.fill();
     }
+  }
+  sparks = sparks.filter((k) => k.life > 0);
+  for (const k of sparks) {
+    k.x += k.vx;
+    k.y += k.vy;
+    k.life -= 0.03;
+    c.beginPath();
+    c.arc(k.x, k.y, 0.4 + 1.8 * Math.max(0, k.life), 0, 7);
+    c.fillStyle = `rgba(255,255,255,${Math.max(0, k.life)})`;
+    c.fill();
   }
   if (performance.now() < until) raf = requestAnimationFrame(draw);
 }
@@ -133,6 +170,12 @@ function paint(key, classes, value, text) {
     const keep = ["hit", "enter"].filter((k) => body.classList.contains(k));
     body.className = [classes, ...keep].join(" ");
   }
+  // Follow the glow's colours, so the pill and the edge light always match.
+  const own = palName !== "jewel" && EDGE_OF[key] ? window.PALETTES.get(palName)[EDGE_OF[key]] : null;
+  for (const [name, value_] of [["--hi", own?.hi], ["--mid", own?.c], ["--deep", own?.lo]])
+    value_ ? body.style.setProperty(name, value_) : body.style.removeProperty(name);
+  if (value >= 0.995 && key !== "muted" && !sparks.length)
+    sparks = Array.from({ length: 20 }, () => ({ x: W - 40 - Math.random() * 40, y: H / 2, vx: (Math.random() - 0.5) * 3.4, vy: (Math.random() - 0.5) * 2.6, life: 0.6 + Math.random() * 0.4 }));
   const style = getComputedStyle(body);
   tones = ["--hi", "--mid", "--deep"].map((v) => style.getPropertyValue(v).trim());
   if (fresh) {

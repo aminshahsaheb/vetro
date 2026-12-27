@@ -1,7 +1,7 @@
 // Persian for the panel and settings: translates the text on screen and keeps it translated as
 // the app redraws. The app's own code stays in English.
 const FA = {
-  "New in": "تازه در", "Edges click at the middle and ends. Glow colours are in Settings.": "HUD مایع، جای HUD و زبان فارسی در تنظیمات.",
+  "New in": "تازه در", "Liquid light at the screen edges, and a HUD that pours out of its icon.": "نور مایع روی لبه‌های صفحه و HUD‌ای که از دل آیکون می‌ریزد.",
   "Got it": "باشه", "Ready": "آماده", "Paused": "متوقف", "Needs access": "نیاز به دسترسی",
   "Allow Accessibility": "دسترسی Accessibility", "So Vetro can press the volume and brightness keys for you and hold the pointer still.": "تا Vetro بتواند صدا و نور را تنظیم کند و نشانگر را ثابت نگه دارد.",
   "Open System Settings": "باز کردن تنظیمات سیستم", "Already switched on but still waiting? Select Vetro, press −, then add it again.": "تیک روشن است ولی کار نمی‌کند؟ Vetro را با − حذف و دوباره اضافه کنید.",

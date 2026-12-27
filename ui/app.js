@@ -16,7 +16,7 @@ const mockState = {
   },
   levels: { volume: 0.62, brightness: 0.48, muted: false },
   trusted: true,
-  version: "2.0.0",
+  version: "3.0.0",
   update: null,
 };
 
