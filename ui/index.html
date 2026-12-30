@@ -15,7 +15,7 @@
   <liquid-glass class="panel" id="panel" still backdrop="aurora" colors="#ff7a2e #ffb547 #2bd4c4 #1c1d20">
     <!-- ================= MAIN ================= -->
     <section class="view" id="view-main">
-      <div class="news" id="news" hidden><div><b>New in <span id="news-v"></span></b><span>Liquid light at the screen edges, and a HUD that pours out of its icon.</span></div><button class="pill-btn" id="news-ok">Got it</button></div>
+      <div class="news" id="news" hidden><div><b>New in <span id="news-v"></span></b><span>The soft edge light is back, with a new Light studio in Settings.</span></div><button class="pill-btn" id="news-ok">Got it</button></div>
       <header class="top">
         <div class="word"><span class="logo"></span>Vetro</div>
         <div class="chip" id="status" data-g><i></i><span>Ready</span></div>
@@ -150,8 +150,7 @@
       <div class="card list">
         <label class="item"><div class="txt"><b>Edge glow</b><span>A soft light at the screen edge follows your finger</span></div><input type="checkbox" class="switch" data-key="edgeGlow" /></label>
         <label class="item"><div class="txt"><b>Show what’s playing</b><span>Title and app while you seek, lit in the cover’s colour</span></div><input type="checkbox" class="switch" data-key="nowPlaying" /></label>
-        <div class="item wide"><div class="txt"><b>Glow colours</b><span>The light along the screen edge</span></div>
-          <div class="seg" data-key="glowPalette"><button data-value="jewel">Jewel</button><button data-value="neon">Neon</button><button data-value="sunset">Sunset</button><button data-value="mono">Mono</button><button data-value="accent">Accent</button></div></div>
+        <div id="studio" class="item wide"></div>
         <label class="item"><div class="txt"><b>Show the percentage</b><span>Vetro's glass HUD instead of macOS's</span></div><input type="checkbox" class="switch" data-key="levelHud" /></label>
         <div class="item"><div class="txt"><b>HUD position</b><span>Bottom, or up top like Dynamic Island</span></div><div class="seg" data-key="hudPosition"><button data-value="bottom">Bottom</button><button data-value="top">Top</button></div></div>
         <label class="item"><div class="txt"><b>Monitor brightness</b><span>Sets an external monitor's brightness directly (DDC/CI) when the pointer is on it</span></div><input type="checkbox" class="switch" data-key="monitorBrightness" /></label>
@@ -208,7 +207,9 @@
     <div class="toast" id="toast" hidden></div>
     <i class="rim" aria-hidden="true"></i>
   </liquid-glass>
+  <script src="palettes.js"></script>
   <script src="i18n.js"></script>
   <script src="app.js"></script>
+  <script src="studio.js"></script>
 </body>
 </html>

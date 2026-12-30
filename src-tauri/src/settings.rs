@@ -126,6 +126,12 @@ pub struct Settings {
     /// Colours of the edge glow: jewel, neon, mono, sunset or accent.
     #[serde(default = "jewel")]
     pub glow_palette: String,
+    /// Own colours for the right, left, top and bottom light, as "r,g,b"; empty for the palette.
+    #[serde(default)]
+    pub glow_colors: Vec<String>,
+    /// How far along the edge the light spreads.
+    #[serde(default = "half")]
+    pub glow_length: f32,
     /// The version whose "what's new" card was dismissed.
     #[serde(default)]
     pub last_seen_version: String,
@@ -175,6 +181,8 @@ impl Default for Settings {
             hud_position: bottom(),
             language: english(),
             glow_palette: jewel(),
+            glow_colors: Vec::new(),
+            glow_length: 0.5,
             last_seen_version: String::new(),
             // Only used on monitors that answer a DDC/CI read; others get the key.
             external_monitors: true,
@@ -227,6 +235,14 @@ impl Settings {
         if self.language != "fa" {
             self.language = english();
         }
+        let rgb = |c: &String| {
+            let parts: Vec<_> = c.split(',').collect();
+            parts.len() == 3 && parts.iter().all(|v| v.parse::<u8>().is_ok())
+        };
+        if self.glow_colors.len() != 4 || !self.glow_colors.iter().all(rgb) {
+            self.glow_colors.clear();
+        }
+        self.glow_length = self.glow_length.clamp(0.2, 1.0);
         self.edge_glow_level = self.edge_glow_level.clamp(0.1, 1.0);
         if !["jewel", "neon", "sunset", "mono", "accent"].contains(&self.glow_palette.as_str()) {
             self.glow_palette = jewel();
@@ -255,4 +271,11 @@ fn bottom() -> String {
 
 fn english() -> String {
     "en".into()
+}
+
+impl Settings {
+    /// How the edge light looks, as its page reads it.
+    pub fn look(&self) -> serde_json::Value {
+        serde_json::json!({ "g": self.edge_glow_level, "pal": self.glow_palette, "colors": self.glow_colors, "len": self.glow_length })
+    }
 }

@@ -12,11 +12,11 @@ const mockState = {
     enabled: true, haptic: "medium", quickMute: true, corners: { topLeft: "off", topRight: "mute", bottomLeft: "off", bottomRight: "off" }, mediaStrip: true, topStrip: true, reverseSwipe: false, tapToPlay: false, bottomSeek: true,
     sensitivity: 2, edgeWidth: 0.12, swapSides: false, activeArea: "anywhere", requireModifier: false,
     freezeCursor: true, fineControl: true, preciseSliding: false, appearance: "dark", backdrop: "ribbons", openAtLogin: true,
-    magicMouse: false, windowGestures: true, dockGestures: true, dragDividers: true, windowKeys: false, levelHud: true, edgeGlow: true, language: "en", hudPosition: "bottom", nowPlaying: true, edgeGlowLevel: 0.5, glowPalette: "jewel", lastSeenVersion: "1.7.0", monitorBrightness: true, onboarded: true,
+    magicMouse: false, windowGestures: true, dockGestures: true, dragDividers: true, windowKeys: false, levelHud: true, edgeGlow: true, glowColors: [], glowLength: 0.5, language: "en", hudPosition: "bottom", nowPlaying: true, edgeGlowLevel: 0.5, glowPalette: "jewel", lastSeenVersion: "1.7.0", monitorBrightness: true, onboarded: true,
   },
   levels: { volume: 0.62, brightness: 0.48, muted: false },
   trusted: true,
-  version: "3.0.0",
+  version: "3.1.0",
   update: null,
 };
 

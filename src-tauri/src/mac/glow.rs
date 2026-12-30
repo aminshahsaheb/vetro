@@ -96,7 +96,7 @@ fn target(app: &AppHandle) -> *mut AnyObject {
 }
 
 /// `live` is the edge being slid ("left", "right", "top", "bottom") and the finger's place along it.
-pub fn update(app: &AppHandle, live: Option<(&'static str, f32)>, level: f32, pal: &str) {
+pub fn update(app: &AppHandle, live: Option<(&'static str, f32)>, look: &serde_json::Value) {
     match live {
         Some((edge, y)) => {
             GEN.fetch_add(1, Ordering::Relaxed);
@@ -104,7 +104,10 @@ pub fn update(app: &AppHandle, live: Option<(&'static str, f32)>, level: f32, pa
                 let handle = app.clone();
                 let _ = app.run_on_main_thread(move || place(&handle));
             }
-            let _ = app.emit_to(GLOW, "vetro://glow", serde_json::json!({ "edge": edge, "y": y, "g": level, "pal": pal }));
+            let mut msg = look.clone();
+            msg["edge"] = edge.into();
+            msg["y"] = serde_json::json!(y);
+            let _ = app.emit_to(GLOW, "vetro://glow", msg);
         }
         None => {
             if !SHOWN.load(Ordering::Acquire) {
@@ -166,17 +169,19 @@ fn place(app: &AppHandle) {
     }
 }
 
-/// A short sweep along all four edges, so the light can be seen without touching the trackpad.
-pub fn demo(app: &AppHandle, level: f32, pal: String) {
+/// Lights all four edges for a moment, so a change in Settings can be seen as it is made.
+pub fn preview(app: &AppHandle, look: serde_json::Value) {
+    let gen = GEN.fetch_add(1, Ordering::Relaxed) + 1;
+    SHOWN.store(true, Ordering::Release);
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || place(&handle));
+    let _ = app.emit_to(GLOW, "vetro://glow-preview", look.clone());
     let app = app.clone();
     std::thread::spawn(move || {
-        for edge in ["right", "left", "top", "bottom"] {
-            for i in 0..40 {
-                update(&app, Some((edge, 0.1 + 0.8 * (i as f32 / 39.0))), level, &pal);
-                std::thread::sleep(Duration::from_millis(28));
-            }
+        std::thread::sleep(Duration::from_millis(1800));
+        if GEN.load(Ordering::Relaxed) == gen {
+            update(&app, None, &look);
         }
-        update(&app, None, level, &pal);
     });
 }
 

@@ -64,6 +64,7 @@ struct Helper {
 }
 
 static HELPER: Mutex<Option<Helper>> = Mutex::new(None);
+static ABOUT: Mutex<Option<Helper>> = Mutex::new(None);
 
 fn dylib() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
@@ -147,7 +148,12 @@ pub fn when_something_is_open(send: impl FnOnce() + Send + 'static) {
 
 /// One command to the helper, answered with a line of JSON.
 fn ask(command: &[u8]) -> Option<serde_json::Value> {
-    let mut guard = HELPER.lock();
+    ask_on(&HELPER, command)
+}
+
+/// Questions about the title go to their own helper, so they never hold up a scrub.
+fn ask_on(slot: &Mutex<Option<Helper>>, command: &[u8]) -> Option<serde_json::Value> {
+    let mut guard = slot.lock();
     for _ in 0..2 {
         if guard.is_none() {
             *guard = spawn();
@@ -175,7 +181,7 @@ fn announce(app: AppHandle) {
         if !app.state::<std::sync::Arc<crate::Shared>>().settings.read().now_playing {
             return;
         }
-        if let Some(info) = ask(b"meta\n") {
+        if let Some(info) = ask_on(&ABOUT, b"meta\n") {
             if info.get("title").is_some() || info.get("color").is_some() {
                 let _ = app.emit_to(super::glow::GLOW, "vetro://media", info);
             }

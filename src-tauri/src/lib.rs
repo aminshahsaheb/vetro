@@ -66,7 +66,7 @@ impl Shared {
             // The same finger drives the soft light along the screen edge.
             #[cfg(target_os = "macos")]
             {
-                let (live, level, pal) = {
+                let (live, look) = {
                     let s = self.settings.read();
                     let live = c.filter(|_| s.edge_glow).map(|(control, y)| {
                         let edge = match (control, s.swap_sides) {
@@ -77,9 +77,9 @@ impl Shared {
                         };
                         (edge, y)
                     });
-                    (live, s.edge_glow_level, s.glow_palette.clone())
+                    (live, s.look())
                 };
-                mac::glow::update(app, live, level, &pal);
+                mac::glow::update(app, live, &look);
             }
         }
     }
@@ -203,8 +203,8 @@ fn set_settings(app: AppHandle, shared: tauri::State<'_, Arc<Shared>>, patch: se
         }
     }
     #[cfg(target_os = "macos")]
-    if next.edge_glow && (!before.edge_glow || before.glow_palette != next.glow_palette) {
-        mac::glow::demo(&app, next.edge_glow_level, next.glow_palette.clone());
+    if next.edge_glow && (!before.edge_glow || before.look() != next.look()) {
+        mac::glow::preview(&app, next.look());
     }
     if before.appearance != next.appearance {
         apply_appearance(&app, next.appearance);
@@ -247,6 +247,13 @@ fn open_url(url: String) {
     if url.starts_with("https://") || url.starts_with("mailto:") {
         let _ = std::process::Command::new("open").arg(url).spawn();
     }
+}
+
+/// The Light studio's "Preview on screen".
+#[tauri::command]
+fn preview_glow(app: AppHandle, shared: tauri::State<'_, Arc<Shared>>) {
+    #[cfg(target_os = "macos")]
+    mac::glow::preview(&app, shared.settings.read().look());
 }
 
 #[tauri::command]
@@ -384,6 +391,7 @@ pub fn run() {
             request_access,
             open_url,
             set_panel_height,
+            preview_glow,
             quit,
             check_update,
             restart

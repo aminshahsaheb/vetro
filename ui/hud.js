@@ -33,12 +33,15 @@ const LABELS = {
   en: { volume: "Volume", muted: "Sound", brightness: "Brightness", monitor: "Display", keyboard: "Keys", back: "Rewind", forward: "Forward", scrub: "Seek" },
   fa: { volume: "صدا", muted: "صدا", brightness: "روشنایی", monitor: "نمایشگر", keyboard: "نور کیبورد", back: "عقب", forward: "جلو", scrub: "پخش" },
 };
-let lang = "en", palName = "jewel", sparks = [];
+let lang = "en", palName = "jewel", sparks = [], colors = [], langAt = -1e9, lastTone = "", frames = 0;
 const EDGE_OF = { volume: "right", brightness: "left", monitor: "left", keyboard: "top", back: "bottom", forward: "bottom", scrub: "bottom" };
 const readLang = () =>
+  performance.now() - langAt > 4000 && (langAt = performance.now()) &&
   window.__TAURI__?.core.invoke("get_state").then((s) => {
     lang = s.settings.language || "en";
     palName = s.settings.glowPalette || "jewel";
+    colors = s.settings.glowColors || [];
+    lastTone = "";
   }).catch(() => {});
 readLang();
 
@@ -71,6 +74,11 @@ function liquid(off, extra, alpha, amp) {
 
 function draw() {
   raf = 0;
+  // Once the liquid is still, half the frame rate is plenty.
+  if (Math.abs(target - level) < 0.002 && slosh < 0.03 && !sparks.length && frames++ & 1) {
+    if (performance.now() < until) raf = requestAnimationFrame(draw);
+    return;
+  }
   vel = vel * 0.8 + (target - level) * 0.14;
   level = still ? target : level + vel;
   slosh = Math.max(slosh * 0.94, Math.min(1, Math.abs(vel) * 14));
@@ -84,7 +92,6 @@ function draw() {
     c.beginPath();
     c.rect(0, 0, Math.max(0, level * W - 6), H);
     c.clip();
-    c.globalCompositeOperation = "lighter";
     c.lineWidth = 6;
     for (let k = 0; k < 3; k++) {
       c.beginPath();
@@ -107,10 +114,10 @@ function draw() {
     for (let y = 0; y <= H; y += 3) c[y ? "lineTo" : "moveTo"](surface(y, 0, amp), y);
     c.strokeStyle = "rgba(255,255,255,.85)";
     c.lineWidth = 1.6;
-    c.shadowColor = `rgb(${tones[0]})`;
-    c.shadowBlur = 12;
     c.stroke();
-    c.shadowBlur = 0;
+    c.strokeStyle = `rgba(${tones[0]},.22)`; // a soft halo without the cost of a blurred shadow
+    c.lineWidth = 7;
+    c.stroke();
     const shine = c.createLinearGradient(0, 4, 0, H * 0.4);
     shine.addColorStop(0, "rgba(255,255,255,.4)");
     shine.addColorStop(1, "rgba(255,255,255,0)");
@@ -170,14 +177,21 @@ function paint(key, classes, value, text) {
     const keep = ["hit", "enter"].filter((k) => body.classList.contains(k));
     body.className = [classes, ...keep].join(" ");
   }
-  // Follow the glow's colours, so the pill and the edge light always match.
-  const own = palName !== "jewel" && EDGE_OF[key] ? window.PALETTES.get(palName)[EDGE_OF[key]] : null;
-  for (const [name, value_] of [["--hi", own?.hi], ["--mid", own?.c], ["--deep", own?.lo]])
-    value_ ? body.style.setProperty(name, value_) : body.style.removeProperty(name);
+  // Follow the edge light's colours, so the pill and the light always match.
+  const toneKey = `${key}|${palName}|${colors}`;
+  if (toneKey !== lastTone) {
+    lastTone = toneKey;
+    const side = EDGE_OF[key];
+    const own = !side ? null
+      : colors.length === 4 ? window.PALETTES.from(colors[["right", "left", "top", "bottom"].indexOf(side)])
+      : palName !== "jewel" ? window.PALETTES.get(palName)[side] : null;
+    for (const [name, value_] of [["--hi", own?.hi], ["--mid", own?.c], ["--deep", own?.lo]])
+      value_ ? body.style.setProperty(name, value_) : body.style.removeProperty(name);
+    const style = getComputedStyle(body);
+    tones = ["--hi", "--mid", "--deep"].map((v) => style.getPropertyValue(v).trim());
+  }
   if (value >= 0.995 && key !== "muted" && !sparks.length)
     sparks = Array.from({ length: 20 }, () => ({ x: W - 40 - Math.random() * 40, y: H / 2, vx: (Math.random() - 0.5) * 3.4, vy: (Math.random() - 0.5) * 2.6, life: 0.6 + Math.random() * 0.4 }));
-  const style = getComputedStyle(body);
-  tones = ["--hi", "--mid", "--deep"].map((v) => style.getPropertyValue(v).trim());
   if (fresh) {
     readLang();
     level = value * 0.5;
