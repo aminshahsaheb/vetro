@@ -1,7 +1,8 @@
 // Persian for the panel and settings: translates the text on screen and keeps it translated as
 // the app redraws. The app's own code stays in English.
 const FA = {
-  "New in": "تازه در", "The soft edge light is back, with a new Light studio in Settings.": "نور نرم قبلی برگشت، با استودیوی نور در تنظیمات.",
+  "New in": "تازه در", "Reset for the Light studio and Copy diagnostics, both in Settings.": "دکمه‌ی بازنشانی نور و گزارش عیب‌یابی در تنظیمات.",
+  "About": "درباره", "Based on Brink by @MuhammadaliMS · GPL-3.0": "بر پایه‌ی Brink از @MuhammadaliMS · GPL-3.0", "Copy diagnostics": "کپی گزارش", "Copied": "کپی شد", "Reset light": "بازنشانی نور",
   "Light studio": "استودیوی نور", "Colour, strength and length of the edge light": "رنگ، شدت و طول نور لبه", "All": "همه", "Right": "راست", "Left": "چپ", "Strength": "شدت", "Length": "طول", "Preview on screen": "نمایش روی صفحه",
   "Got it": "باشه", "Ready": "آماده", "Paused": "متوقف", "Needs access": "نیاز به دسترسی",
   "Allow Accessibility": "دسترسی Accessibility", "So Vetro can press the volume and brightness keys for you and hold the pointer still.": "تا Vetro بتواند صدا و نور را تنظیم کند و نشانگر را ثابت نگه دارد.",

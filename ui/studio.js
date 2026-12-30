@@ -16,7 +16,7 @@
     <label class="rng"><span>Strength</span><input type="range" data-k="edgeGlowLevel" min="0.2" max="1" step="0.05"></label>
     <label class="rng"><span>Length</span><input type="range" data-k="glowLength" min="0.2" max="1" step="0.05"></label>
     <div class="seg presets">${buttons(PRESETS, "p")}</div>
-    <button class="pill-btn show">Preview on screen</button>`;
+    <div class="studio-actions"><button class="pill-btn show">Preview on screen</button><button class="pill-btn quiet reset">Reset light</button></div>`;
   box.querySelectorAll("[data-c]").forEach((b) => b.style.setProperty("--s", b.dataset.c));
 
   const current = () => {
@@ -54,6 +54,7 @@
     if (b.dataset.e) { pick = b.dataset.e; render(); }
     else if (b.dataset.c) save({ glowColors: withColor(b.dataset.c) });
     else if (b.dataset.p) save({ glowPalette: b.dataset.p, glowColors: [] });
+    else if (b.classList.contains("reset")) save({ glowPalette: "jewel", glowColors: [], edgeGlowLevel: 0.5, glowLength: 0.5 });
     else if (b.classList.contains("show")) window.__TAURI__?.core.invoke("preview_glow");
   });
   box.addEventListener("input", (ev) => render(ev.target.classList.contains("hue") ? withColor(hue(+ev.target.value)) : current()));
@@ -63,4 +64,13 @@
   });
   document.addEventListener("click", (ev) => ev.target.closest('[data-action="settings"]') && setTimeout(sync, 60));
   setTimeout(sync, 800);
+
+  // Everything needed to look into a problem, on the clipboard.
+  document.getElementById("diag")?.addEventListener("click", (ev) => {
+    const report = [`Vetro ${state.version}`, navigator.userAgent, `Accessibility: ${state.trusted}`, `Settings: ${JSON.stringify(state.settings)}`].join("\n");
+    navigator.clipboard.writeText(report).then(() => {
+      ev.target.textContent = "Copied";
+      setTimeout(() => (ev.target.textContent = "Copy diagnostics"), 1500);
+    });
+  });
 })();

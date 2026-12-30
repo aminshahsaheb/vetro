@@ -39,6 +39,8 @@ Each action has its own jewel tone and motion: sound waves ripple, the sun turns
 
 <p align="center"><img src="docs/hud.gif" width="600" alt="Glass HUD motion for volume, brightness, keyboard light, mute and media"></p>
 
+See the [changelog](CHANGELOG.md) for what each release brought.
+
 ## Install or update
 ```bash
 curl -fsSL https://raw.githubusercontent.com/aminshahsaheb/vetro/main/install.sh | bash

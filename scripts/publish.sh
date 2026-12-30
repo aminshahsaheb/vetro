@@ -20,7 +20,11 @@ for app in "$out"/macos/*.app.tar.gz; do
     "https://github.com/$GITHUB_REPOSITORY/releases/download/v$version/$(basename "$app")" > latest.json
   assets+=("$app" "$app.sig" latest.json)
 done
+# The newest section of the changelog leads the release notes.
+changes=$(awk '/^## /{n++} n==1' CHANGELOG.md)
 cat > notes.md <<NOTES
+$changes
+
 **Install or update** (Terminal):
 \`\`\`
 curl -fsSL https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/install.sh | bash

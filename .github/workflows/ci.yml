@@ -38,3 +38,7 @@ jobs:
           msg=$(cargo clippy --all-targets --message-format short -- -D warnings 2>&1 | grep -E 'error|warning' | head -20)
           msg=${msg//'%'/'%25'}; msg=${msg//$'\n'/'%0A'}
           echo "::error title=clippy::$msg"
+      - name: Interface scripts parse
+        if: always()
+        working-directory: ui
+        run: for f in *.js; do node --check "$f"; done
